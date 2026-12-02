@@ -67,8 +67,7 @@ export function StudioImportCoursePage() {
       setResult(res)
       toast.success(t('studio.import.done'))
     } catch (err) {
-      const apiErr = extractApiError(err)
-      setFailure(apiErr?.message ?? (err instanceof Error ? err.message : String(err)))
+      setFailure(err instanceof Error ? err.message : (extractApiError(err)?.message ?? String(err)))
       toast.error(t('studio.import.failed'))
     } finally {
       setRunning(false)

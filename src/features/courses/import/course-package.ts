@@ -67,6 +67,9 @@ const MIME_BY_EXT: Record<string, string> = {
   webp: 'image/webp',
 }
 
+/** Cloudinary plan limit for images and raw files. */
+const MAX_FILE_BYTES = 10 * 1024 * 1024
+
 export function mimeForName(name: string): string {
   const ext = name.toLowerCase().split('.').pop() ?? ''
   return MIME_BY_EXT[ext] ?? 'application/octet-stream'
@@ -117,5 +120,17 @@ export async function parseCoursePackage(zipFile: File): Promise<ParsedCoursePac
 
   const cover = manifest.cover ? await fileFromZip(zip, manifest.cover) : null
   if (cover) fileCount += 1
+
+  // Refuse up front instead of failing halfway through the import.
+  const tooBig = [...lessons.flatMap((l) => l.materials.map((m) => m.file)), ...(cover ? [cover] : [])].filter(
+    (f) => f.size > MAX_FILE_BYTES,
+  )
+  if (tooBig.length) {
+    throw new Error(
+      `Файлы больше 10 МБ (лимит Cloudinary): ${tooBig
+        .map((f) => `${f.name} — ${(f.size / (1024 * 1024)).toFixed(1)} МБ`)
+        .join('; ')}`,
+    )
+  }
   return { manifest, cover, lessons, fileCount }
 }
