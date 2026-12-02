@@ -185,6 +185,8 @@ export interface LessonMaterial {
   htmlUrl?: string
   mimeType: string
   sizeBytes: string
+  /** This viewer may download the file: author/admin always; students everything except PDF and slides. */
+  downloadable?: boolean
 }
 
 export interface Subscription {

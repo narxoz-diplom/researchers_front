@@ -304,8 +304,8 @@ export function LessonPlayerPage() {
                     <Eye className="h-4 w-4" />
                     {t('lesson.openMaterial')}
                   </Button>
-                  {/* The origin URL is sent only to the course author and admins: they may keep the file. */}
-                  {m.url && (
+                  {/* The API marks what this viewer may keep: everything for the author/admins, all but PDF and slides for students. */}
+                  {(m.downloadable ?? !!m.url) && (
                     <Button
                       type="button"
                       variant="ghost"
