@@ -197,10 +197,10 @@ function Notice({ icon, text }: { icon: React.ReactNode; text: string }) {
 function PdfPages({ data }: { data: ArrayBuffer }) {
   const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
-  const [state, setState] = useState<{ total: number; rendered: number; error: boolean }>({
+  const [state, setState] = useState<{ total: number; rendered: number; error: string | null }>({
     total: 0,
     rendered: 0,
-    error: false,
+    error: null,
   })
 
   useEffect(() => {
@@ -219,7 +219,7 @@ function PdfPages({ data }: { data: ArrayBuffer }) {
         task = loadingTask
         const doc = await loadingTask.promise
         if (cancelled) return
-        setState({ total: doc.numPages, rendered: 0, error: false })
+        setState({ total: doc.numPages, rendered: 0, error: null })
         const targetWidth = Math.min(container.clientWidth || 800, 1000) - 16
         const dpr = window.devicePixelRatio || 1
         for (let n = 1; n <= doc.numPages; n++) {
@@ -241,8 +241,10 @@ function PdfPages({ data }: { data: ArrayBuffer }) {
           container.appendChild(canvas)
           setState((s) => ({ ...s, rendered: n }))
         }
-      } catch {
-        if (!cancelled) setState((s) => ({ ...s, error: true }))
+      } catch (err) {
+        console.error('PDF render failed', err)
+        const message = err instanceof Error ? err.message : String(err)
+        if (!cancelled) setState((s) => ({ ...s, error: message }))
       }
     })()
 
@@ -260,7 +262,10 @@ function PdfPages({ data }: { data: ArrayBuffer }) {
         </p>
       )}
       {state.error && (
-        <Notice icon={<FileWarning className="h-6 w-6" />} text={t('lesson.materialLoadFailed')} />
+        <Notice
+          icon={<FileWarning className="h-6 w-6" />}
+          text={`${t('lesson.materialLoadFailed')} (${state.error})`}
+        />
       )}
       <div ref={containerRef} onContextMenu={prevent} />
     </div>
