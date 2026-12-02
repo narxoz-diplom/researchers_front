@@ -221,6 +221,29 @@ export function StudioCourseEditPage() {
         <div className="lg:col-span-2">
           <PageHeader title={t('common.course')} />
           <form onSubmit={handleSubmit((d) => updateCourse(d))} className="flex flex-col gap-4">
+            <div className="rounded-xl border bg-muted/30 p-3">
+              <Label>{t('common.status')}</Label>
+              <Select
+                value={course.status}
+                onValueChange={(v) => {
+                  if (v === course.status) return
+                  if (v === 'PUBLISHED') changeStatus('publish')
+                  else if (v === 'ARCHIVED') changeStatus('archive')
+                  else if (v === 'DRAFT') changeStatus('draft')
+                }}
+              >
+                <SelectTrigger className="mt-1 w-full">
+                  <SelectValue>{t(`statuses.${course.status}`)}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="DRAFT">{t('statuses.DRAFT')}</SelectItem>
+                  <SelectItem value="PUBLISHED">{t('statuses.PUBLISHED')}</SelectItem>
+                  <SelectItem value="ARCHIVED">{t('statuses.ARCHIVED')}</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="mt-1 text-xs text-muted-foreground">{t('studio.statusHelp')}</p>
+            </div>
+
             <div>
               <Label>{t('common.title')}</Label>
               <Input {...register('title')} className="mt-1" />
@@ -367,28 +390,6 @@ export function StudioCourseEditPage() {
               {coverPreview && (
                 <p className="mt-1 text-xs text-muted-foreground">{t('studio.coverSaveHint')}</p>
               )}
-            </div>
-
-            <div>
-              <Label>{t('common.status')}</Label>
-              <Select
-                value={course.status}
-                onValueChange={(v) => {
-                  if (v === course.status) return
-                  if (v === 'PUBLISHED') changeStatus('publish')
-                  else if (v === 'ARCHIVED') changeStatus('archive')
-                  else if (v === 'DRAFT') changeStatus('draft')
-                }}
-              >
-                <SelectTrigger className="mt-1 w-full">
-                  <SelectValue>{t(`statuses.${course.status}`)}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="DRAFT">{t('statuses.DRAFT')}</SelectItem>
-                  <SelectItem value="PUBLISHED">{t('statuses.PUBLISHED')}</SelectItem>
-                  <SelectItem value="ARCHIVED">{t('statuses.ARCHIVED')}</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
 
             <Button type="submit" disabled={saving}>

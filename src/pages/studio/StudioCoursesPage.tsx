@@ -1,6 +1,6 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { FileArchive, Plus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { Archive, Eye, FileArchive, Plus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -10,7 +10,7 @@ import { PageHeader } from '@/shared/ui/PageHeader'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { ErrorState } from '@/shared/ui/ErrorState'
 import { StatusBadge } from '@/shared/ui/StatusBadge'
-import { api } from '@/shared/api/axios'
+import { api, extractApiError } from '@/shared/api/axios'
 import { API } from '@/shared/api/endpoints'
 import type { Course } from '@/shared/types'
 import { getCategoryLabel } from '@/features/courses/course-categories'
@@ -53,6 +53,22 @@ export function StudioCoursesPage() {
   })
 
   const { confirmAndDelete } = useDeleteCourse()
+
+  // Archive hides the course from the catalog (students lose access); publish brings it back.
+  const { mutate: setStatus } = useMutation({
+    mutationFn: ({ id, action }: { id: string; action: 'publish' | 'archive' }) =>
+      api.post(action === 'publish' ? API.courses.publish(id) : API.courses.archive(id)),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['courses'] })
+      toast.success(t('studio.statusUpdated'))
+    },
+    onError: (err) =>
+      toast.error(
+        extractApiError(err)?.message === 'COURSE_CATEGORY_REQUIRED'
+          ? t('studio.categoryRequired')
+          : t('studio.statusFailed'),
+      ),
+  })
 
   if (isError) return <ErrorState onRetry={() => void refetch()} />
 
@@ -150,6 +166,17 @@ export function StudioCoursesPage() {
                     <Pencil className="mr-2 h-4 w-4" />
                     {t('common.edit')}
                   </DropdownMenuItem>
+                  {course.status === 'PUBLISHED' ? (
+                    <DropdownMenuItem onClick={() => setStatus({ id: course.id, action: 'archive' })}>
+                      <Archive className="mr-2 h-4 w-4" />
+                      {t('studio.deactivate')}
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem onClick={() => setStatus({ id: course.id, action: 'publish' })}>
+                      <Eye className="mr-2 h-4 w-4" />
+                      {t('studio.activate')}
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem
                     className="text-destructive focus:text-destructive"
                     onClick={() => confirmAndDelete(course)}
