@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { FileArchive, Plus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -10,19 +10,32 @@ import { PageHeader } from '@/shared/ui/PageHeader'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { ErrorState } from '@/shared/ui/ErrorState'
 import { StatusBadge } from '@/shared/ui/StatusBadge'
-import { api, extractApiError } from '@/shared/api/axios'
+import { api } from '@/shared/api/axios'
 import { API } from '@/shared/api/endpoints'
 import type { Course } from '@/shared/types'
 import { getCategoryLabel } from '@/features/courses/course-categories'
+import { useDeleteCourse } from '@/features/courses/hooks/useDeleteCourse'
+import { useAuthStore } from '@/features/auth/store/auth.store'
+
+type Scope = 'mine' | 'all'
 
 export function StudioCoursesPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const qc = useQueryClient()
+  const isAdmin = useAuthStore((s) => s.user?.role === 'ADMIN')
+  // Admins manage every author's course from here; authors only see their own.
+  // Kept in the URL so «back to Studio» returns to the same list.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const scope: Scope = isAdmin && searchParams.get('scope') === 'all' ? 'all' : 'mine'
+  const setScope = (s: Scope) => setSearchParams(s === 'all' ? { scope: 'all' } : {}, { replace: true })
 
   const { data: courses, isLoading, isError, refetch } = useQuery({
-    queryKey: ['courses', 'mine'],
-    queryFn: () => api.get<Course[]>(API.courses.mine).then((r) => r.data),
+    queryKey: ['courses', 'mine', scope],
+    queryFn: () =>
+      api
+        .get<Course[]>(API.courses.mine, { params: scope === 'all' ? { scope: 'all' } : {} })
+        .then((r) => r.data),
   })
 
   const { mutate: createCourse, isPending: creating } = useMutation({
@@ -39,21 +52,7 @@ export function StudioCoursesPage() {
     onError: () => toast.error(t('studio.createFailed')),
   })
 
-  const { mutate: deleteCourse } = useMutation({
-    mutationFn: (id: string) => api.delete(API.courses.delete(id)),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['courses', 'mine'] })
-      toast.success(t('studio.deleteSuccess'))
-    },
-    onError: (err) => {
-      // Courses with paid enrollments are archived, not deleted.
-      toast.error(
-        extractApiError(err)?.message === 'COURSE_HAS_PAID_ENROLLMENTS'
-          ? t('studio.deleteHasPayments')
-          : t('studio.deleteFailed'),
-      )
-    },
-  })
+  const { confirmAndDelete } = useDeleteCourse()
 
   if (isError) return <ErrorState onRetry={() => void refetch()} />
 
@@ -61,7 +60,7 @@ export function StudioCoursesPage() {
     <div>
       <PageHeader
         title={t('nav.studio')}
-        subtitle={t('common.yourCourses')}
+        subtitle={scope === 'all' ? t('studio.scopeAllSubtitle') : t('common.yourCourses')}
         actions={
           <>
             <Button variant="outline" onClick={() => navigate('/studio/import')}>
@@ -75,6 +74,25 @@ export function StudioCoursesPage() {
           </>
         }
       />
+
+      {isAdmin && (
+        <div className="mb-4 inline-flex rounded-lg border bg-muted/40 p-1" role="tablist">
+          {(['mine', 'all'] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              role="tab"
+              aria-selected={scope === s}
+              onClick={() => setScope(s)}
+              className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
+                scope === s ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {s === 'mine' ? t('studio.scopeMine') : t('studio.scopeAll')}
+            </button>
+          ))}
+        </div>
+      )}
 
       {isLoading ? (
         <div className="flex flex-col gap-2">
@@ -116,6 +134,9 @@ export function StudioCoursesPage() {
                     <span className="text-xs text-muted-foreground">
                       {t('common.lessonsCount', { count: course.lessonsCount })}
                     </span>
+                    {scope === 'all' && (
+                      <span className="text-xs text-muted-foreground">· {course.author.fullName}</span>
+                    )}
                   </div>
                 </div>
               </button>
@@ -131,11 +152,7 @@ export function StudioCoursesPage() {
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     className="text-destructive focus:text-destructive"
-                    onClick={() => {
-                      if (window.confirm(t('studio.deleteConfirm', { title: course.title }))) {
-                        deleteCourse(course.id)
-                      }
-                    }}
+                    onClick={() => confirmAndDelete(course)}
                   >
                     <Trash2 className="mr-2 h-4 w-4" />
                     {t('common.delete')}

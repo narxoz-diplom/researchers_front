@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useForm, useWatch, Controller } from 'react-hook-form'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ImageOff, Plus } from 'lucide-react'
+import { ArrowLeft, ImageOff, Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -25,7 +25,8 @@ import {
   type CourseSectionCategory,
 } from '@/features/courses/course-categories'
 
-import type { Course, Lesson, LessonSummary } from '@/shared/types'
+import type { Course, Lesson, LessonSummary, User } from '@/shared/types'
+import { useDeleteCourse } from '@/features/courses/hooks/useDeleteCourse'
 
 function CourseCoverPreview({ url }: { url: string }) {
   const { t } = useTranslation()
@@ -58,6 +59,7 @@ interface CourseForm {
   category: CourseSectionCategory
   ratingAvg: string
   ratingCount: string
+  authorId: string
 }
 
 export function StudioCourseEditPage() {
@@ -66,12 +68,26 @@ export function StudioCourseEditPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const qc = useQueryClient()
+  // Admins come here from «All courses» and go back there.
+  const studioHome = isAdmin ? '/studio?scope=all' : '/studio'
 
   const { data: course, isLoading, isError } = useQuery({
     queryKey: ['course', id],
     queryFn: () => api.get<Course>(API.courses.byId(id!)).then((r) => r.data),
     enabled: !!id,
   })
+
+  // Admins can hand the course to another approved author.
+  const { data: authors } = useQuery({
+    queryKey: ['admin', 'approved-authors'],
+    queryFn: () =>
+      api
+        .get<{ data: User[] }>(API.users.list, { params: { role: 'AUTHOR', pageSize: 100 } })
+        .then((r) => r.data.data.filter((a) => a.authorStatus === 'APPROVED')),
+    enabled: isAdmin,
+  })
+
+  const { confirmAndDelete, isDeleting } = useDeleteCourse(() => navigate(studioHome))
 
   const { data: lessons, isLoading: lessonsLoading } = useQuery({
     queryKey: ['lessons', id],
@@ -88,6 +104,7 @@ export function StudioCourseEditPage() {
       category: 'publication',
       ratingAvg: '',
       ratingCount: '',
+      authorId: '',
     },
   })
 
@@ -101,6 +118,7 @@ export function StudioCourseEditPage() {
         category: isCourseSectionCategory(course.category) ? course.category : 'publication',
         ratingAvg: String(course.ratingAvg ?? 0),
         ratingCount: String(course.ratingCount ?? 0),
+        authorId: course.author.id,
       })
     }
   }, [course, reset])
@@ -122,6 +140,7 @@ export function StudioCourseEditPage() {
           ? {
               ratingAvg: Number.parseFloat(data.ratingAvg.replace(',', '.')) || 0,
               ratingCount: Number.parseInt(data.ratingCount, 10) || 0,
+              ...(data.authorId && data.authorId !== course?.author.id ? { authorId: data.authorId } : {}),
             }
           : {}),
       })
@@ -130,9 +149,14 @@ export function StudioCourseEditPage() {
       void qc.invalidateQueries({ queryKey: ['course', id] })
       void qc.invalidateQueries({ queryKey: ['courses', 'mine'] })
       toast.success(t('studio.saved'))
-      navigate('/studio')
+      navigate(studioHome)
     },
-    onError: () => toast.error(t('studio.saveFailed')),
+    onError: (err) =>
+      toast.error(
+        extractApiError(err)?.message === 'AUTHOR_NOT_APPROVED'
+          ? t('studio.authorNotApproved')
+          : t('studio.saveFailed'),
+      ),
   })
 
   const { mutate: changeStatus } = useMutation({
@@ -187,7 +211,7 @@ export function StudioCourseEditPage() {
         variant="ghost"
         size="sm"
         className="mt-4 mb-4 gap-1 text-muted-foreground"
-        onClick={() => navigate('/studio')}
+        onClick={() => navigate(studioHome)}
       >
         <ArrowLeft className="h-4 w-4" />
         {t('nav.studio')}
@@ -254,6 +278,39 @@ export function StudioCourseEditPage() {
                 )}
               </p>
             </div>
+
+            {isAdmin && (
+              <div>
+                <Label>{t('studio.authorLabel')}</Label>
+                <Controller
+                  name="authorId"
+                  control={control}
+                  render={({ field }) => {
+                    const options = [
+                      course.author,
+                      ...(authors ?? []).filter((a) => a.id !== course.author.id),
+                    ]
+                    return (
+                      <Select value={field.value} onValueChange={(v) => v && field.onChange(v)}>
+                        <SelectTrigger className="mt-1 w-full">
+                          <SelectValue>
+                            {options.find((a) => a.id === field.value)?.fullName ?? course.author.fullName}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {options.map((a) => (
+                            <SelectItem key={a.id} value={a.id}>
+                              {a.fullName}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )
+                  }}
+                />
+                <p className="mt-1 text-xs text-muted-foreground">{t('studio.authorHelp')}</p>
+              </div>
+            )}
 
             {isAdmin && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -338,6 +395,22 @@ export function StudioCourseEditPage() {
               {saving ? t('common.saving') : t('common.save')}
             </Button>
           </form>
+
+          <div className="mt-8 rounded-xl border border-destructive/30 p-4">
+            <p className="text-sm font-medium">{t('studio.dangerZone')}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t('studio.deleteHelp')}</p>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              className="mt-3"
+              disabled={isDeleting}
+              onClick={() => confirmAndDelete(course)}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              {t('studio.deleteCourse')}
+            </Button>
+          </div>
         </div>
 
         <Separator orientation="vertical" className="hidden lg:block" />
