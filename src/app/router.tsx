@@ -1,3 +1,4 @@
+import { RouteError } from './RouteError'
 import { Suspense } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { AppLayout } from '@/shared/components/AppLayout'
@@ -120,4 +121,6 @@ const routes: RouteObject[] = [
   { path: '*', element: <Lazy><NotFoundPage /></Lazy> },
 ]
 
-export const router = createBrowserRouter([{ element: <RootLayout />, children: routes }])
+export const router = createBrowserRouter([
+  { element: <RootLayout />, errorElement: <RouteError />, children: routes },
+])

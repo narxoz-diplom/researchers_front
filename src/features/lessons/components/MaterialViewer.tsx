@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { api, extractApiError } from '@/shared/api/axios'
 import { API } from '@/shared/api/endpoints'
 import { sanitizeHtml } from '@/shared/lib/sanitize-html'
-import { pdfjs } from '@/features/lessons/lib/pdf'
+import { loadPdfjs } from '@/features/lessons/lib/pdf'
 import { materialKind } from '@/features/lessons/lib/material-kind'
 import { LessonMarkdownPreview } from '@/features/ai/components/LessonMarkdownPreview'
 import type { LessonMaterial } from '@/shared/types'
@@ -208,12 +208,16 @@ function PdfPages({ data }: { data: ArrayBuffer }) {
     if (!container) return
     let cancelled = false
     container.replaceChildren()
-    // pdf.js takes ownership of the buffer; pass a copy so the cached one stays usable.
-    const task = pdfjs.getDocument({ data: data.slice(0) })
+    let task: { promise: Promise<unknown>; destroy: () => Promise<void> } | null = null
 
     void (async () => {
       try {
-        const doc = await task.promise
+        const pdfjs = await loadPdfjs()
+        if (cancelled) return
+        // pdf.js takes ownership of the buffer; pass a copy so the cached one stays usable.
+        const loadingTask = pdfjs.getDocument({ data: data.slice(0) })
+        task = loadingTask
+        const doc = await loadingTask.promise
         if (cancelled) return
         setState({ total: doc.numPages, rendered: 0, error: false })
         const targetWidth = Math.min(container.clientWidth || 800, 1000) - 16
@@ -244,7 +248,7 @@ function PdfPages({ data }: { data: ArrayBuffer }) {
 
     return () => {
       cancelled = true
-      void task.destroy()
+      void task?.destroy()
     }
   }, [data])
 
