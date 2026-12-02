@@ -336,9 +336,26 @@ export function LessonPlayerPage() {
                         void api
                           .get<Record<string, string>>(API.materials.diagnose(m.id))
                           .then((r) => {
-                            const lines = Object.entries(r.data).map(([k, v]) => `${k}: ${v}`)
+                            const report = r.data
+                            const ok = (v?: string) => /^(HTTP 20[06]|ok\b)/.test(v ?? '')
+                            const verdict =
+                              ok(report.localFile) || ok(report.direct) || ok(report.signed_upload)
+                                ? t('lesson.diagnoseOkDirect')
+                                : ok(report.adminDownload)
+                                  ? t('lesson.diagnoseOkFallback')
+                                  : t('lesson.diagnoseBroken')
+                            const lines = [
+                              verdict,
+                              '',
+                              ...Object.entries(report).map(([k, v]) => `${k}: ${v}`),
+                            ]
                             console.info('material diagnostics', r.data)
-                            toast.message(t('lesson.diagnose'), { description: lines.join('\n'), duration: 30000 })
+                            toast.message(t('lesson.diagnose'), {
+                              description: (
+                                <div className="whitespace-pre-line break-all">{lines.join('\n')}</div>
+                              ),
+                              duration: 30000,
+                            })
                           })
                           .catch((err) => toast.error(extractApiError(err)?.message ?? t('lesson.diagnoseFailed')))
                       }}

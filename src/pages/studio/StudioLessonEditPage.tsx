@@ -14,7 +14,7 @@ import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { ErrorState } from '@/shared/ui/ErrorState'
 import { MediaUploader } from '@/shared/ui/MediaUploader'
-import { api } from '@/shared/api/axios'
+import { api, extractApiError } from '@/shared/api/axios'
 import { API } from '@/shared/api/endpoints'
 import type { Lesson, LessonVectorIndexStatus } from '@/shared/types'
 import { LessonGeneratePanel } from '@/features/ai/components/LessonGeneratePanel'
@@ -279,8 +279,12 @@ export function StudioLessonEditPage() {
                   setYoutubeTitle('')
                   invalidateLesson()
                   toast.success(t('studio.videoAttached'))
-                } catch {
-                  toast.error(t('studio.youtubeAttachFailed'))
+                } catch (err) {
+                  toast.error(
+                    extractApiError(err)?.message === 'INVALID_YOUTUBE_URL'
+                      ? t('studio.youtubeInvalidUrl')
+                      : t('studio.youtubeAttachFailed'),
+                  )
                 } finally {
                   setAttachingYoutube(false)
                 }
