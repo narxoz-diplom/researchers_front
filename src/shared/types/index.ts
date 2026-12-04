@@ -118,20 +118,37 @@ export function canManageCourses(user: Pick<User, 'role' | 'authorStatus'> | nul
   return user.role === 'ADMIN' || (user.role === 'AUTHOR' && user.authorStatus === 'APPROVED')
 }
 
+export interface CourseAuthor {
+  id: string
+  fullName: string
+  avatarUrl?: string
+}
+
 export interface Course {
   id: string
   title: string
   description: string
   coverUrl?: string
   priceCents: number
+  /** Deprecated: the first entry of `categories`. */
   category?: string
+  /** Landing sections the course belongs to (may be several). */
+  categories?: string[]
   ratingAvg?: number
   ratingCount?: number
   status: CourseStatus
-  author: { id: string; fullName: string; avatarUrl?: string }
+  /** Owning author (edit rights, enrollments). */
+  author: CourseAuthor
+  /** Every author shown on the course: the owner first, then co-authors. */
+  authors?: CourseAuthor[]
   lessonsCount: number
   createdAt: string
   updatedAt: string
+}
+
+/** Every author to display: falls back to the owner for old payloads. */
+export function courseAuthors(course: Pick<Course, 'author' | 'authors'>): CourseAuthor[] {
+  return course.authors?.length ? course.authors : [course.author]
 }
 
 export type LessonVectorIndexStatus = 'PENDING' | 'INDEXING' | 'READY' | 'FAILED'

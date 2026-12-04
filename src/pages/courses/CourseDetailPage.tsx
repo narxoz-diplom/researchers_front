@@ -19,7 +19,7 @@ import { formatPriceCents } from '@/lib/format-price'
 import { getDateLocale } from '@/lib/date-locale'
 import { TextWithLinks } from '@/shared/ui/TextWithLinks'
 import { cn } from '@/lib/utils'
-import type { Course, LessonSummary, MyEnrollment } from '@/shared/types'
+import { courseAuthors, type Course, type LessonSummary, type MyEnrollment } from '@/shared/types'
 
 interface CourseDetail extends Course {
   hasAccess: boolean
@@ -103,13 +103,17 @@ export function CourseDetailPage() {
         <div className="flex flex-col gap-4 lg:col-span-3">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{course.title}</h1>
 
-          <div className="flex items-center gap-2">
-            <Avatar className="h-7 w-7">
-              <AvatarFallback className="text-xs bg-primary/10 text-primary">
-                {course.author.fullName[0]}
-              </AvatarFallback>
-            </Avatar>
-            <span className="text-sm text-muted-foreground">{course.author.fullName}</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {courseAuthors(course).map((a) => (
+              <div key={a.id} className="flex items-center gap-2">
+                <Avatar className="h-7 w-7">
+                  <AvatarFallback className="text-xs bg-primary/10 text-primary">
+                    {a.fullName[0]}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="text-sm text-muted-foreground">{a.fullName}</span>
+              </div>
+            ))}
           </div>
 
           {course.description && (

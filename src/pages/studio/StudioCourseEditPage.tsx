@@ -21,9 +21,11 @@ import { API } from '@/shared/api/endpoints'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import {
   COURSE_SECTION_CATEGORIES,
+  getCourseCategories,
   isCourseSectionCategory,
   type CourseSectionCategory,
 } from '@/features/courses/course-categories'
+import { cn } from '@/lib/utils'
 
 import type { Course, Lesson, LessonSummary, User } from '@/shared/types'
 import { useDeleteCourse } from '@/features/courses/hooks/useDeleteCourse'
@@ -56,10 +58,38 @@ interface CourseForm {
   description: string
   coverUrl: string
   priceAmount: string
-  category: CourseSectionCategory
+  categories: CourseSectionCategory[]
   ratingAvg: string
   ratingCount: string
   authorId: string
+  coAuthorIds: string[]
+}
+
+/** Pill-style multi-select used for categories and co-authors. */
+function ChipToggle({
+  active,
+  onToggle,
+  children,
+}: {
+  active: boolean
+  onToggle: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onToggle}
+      className={cn(
+        'rounded-full border px-3 py-1.5 text-sm transition-colors',
+        active
+          ? 'border-primary bg-primary/10 text-primary'
+          : 'text-muted-foreground hover:bg-muted',
+      )}
+    >
+      {children}
+    </button>
+  )
 }
 
 export function StudioCourseEditPage() {
@@ -77,13 +107,19 @@ export function StudioCourseEditPage() {
     enabled: !!id,
   })
 
-  // Admins can hand the course to another approved author.
+  // Admins can hand the course to another approved author (or admin) and pick co-authors.
   const { data: authors } = useQuery({
     queryKey: ['admin', 'approved-authors'],
-    queryFn: () =>
-      api
-        .get<{ data: User[] }>(API.users.list, { params: { role: 'AUTHOR', pageSize: 100 } })
-        .then((r) => r.data.data.filter((a) => a.authorStatus === 'APPROVED')),
+    queryFn: async () => {
+      const [authorsRes, adminsRes] = await Promise.all([
+        api.get<{ data: User[] }>(API.users.list, { params: { role: 'AUTHOR', pageSize: 100 } }),
+        api.get<{ data: User[] }>(API.users.list, { params: { role: 'ADMIN', pageSize: 100 } }),
+      ])
+      return [
+        ...authorsRes.data.data.filter((a) => a.authorStatus === 'APPROVED'),
+        ...adminsRes.data.data,
+      ]
+    },
     enabled: isAdmin,
   })
 
@@ -101,10 +137,11 @@ export function StudioCourseEditPage() {
       description: '',
       coverUrl: '',
       priceAmount: '',
-      category: 'publication',
+      categories: [],
       ratingAvg: '',
       ratingCount: '',
       authorId: '',
+      coAuthorIds: [],
     },
   })
 
@@ -115,15 +152,20 @@ export function StudioCourseEditPage() {
         description: course.description ?? '',
         coverUrl: course.coverUrl ?? '',
         priceAmount: String((course.priceCents ?? 0) / 100),
-        category: isCourseSectionCategory(course.category) ? course.category : 'publication',
+        categories: getCourseCategories(course).filter(isCourseSectionCategory),
         ratingAvg: String(course.ratingAvg ?? 0),
         ratingCount: String(course.ratingCount ?? 0),
         authorId: course.author.id,
+        coAuthorIds: (course.authors ?? [])
+          .filter((a) => a.id !== course.author.id)
+          .map((a) => a.id),
       })
     }
   }, [course, reset])
 
   const coverPreview = useWatch({ control, name: 'coverUrl' })
+  // Admins may hand the course over; the chosen owner never doubles as a co-author.
+  const selectedAuthorId = useWatch({ control, name: 'authorId' })
 
   const { mutate: updateCourse, isPending: saving } = useMutation({
     mutationFn: (data: CourseForm) => {
@@ -134,13 +176,14 @@ export function StudioCourseEditPage() {
         description: data.description,
         coverUrl: data.coverUrl.trim() || null,
         priceCents,
-        category: data.category,
+        categories: data.categories,
         // Ratings are curated by admins; the API ignores them from authors.
         ...(isAdmin
           ? {
               ratingAvg: Number.parseFloat(data.ratingAvg.replace(',', '.')) || 0,
               ratingCount: Number.parseInt(data.ratingCount, 10) || 0,
               ...(data.authorId && data.authorId !== course?.author.id ? { authorId: data.authorId } : {}),
+              coAuthorIds: data.coAuthorIds.filter((cid) => cid !== data.authorId),
             }
           : {}),
       })
@@ -269,24 +312,29 @@ export function StudioCourseEditPage() {
             <div>
               <Label>{t('common.category')}</Label>
               <Controller
-                name="category"
+                name="categories"
                 control={control}
-                rules={{ required: true }}
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="mt-1 w-full">
-                      <SelectValue placeholder={t('studio.categoryPlaceholder')}>
-                        {field.value ? t(`landing.nav.${field.value}`) : null}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {COURSE_SECTION_CATEGORIES.map((cat) => (
-                        <SelectItem key={cat} value={cat}>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {COURSE_SECTION_CATEGORIES.map((cat) => {
+                      const active = field.value.includes(cat)
+                      return (
+                        <ChipToggle
+                          key={cat}
+                          active={active}
+                          onToggle={() =>
+                            field.onChange(
+                              active
+                                ? field.value.filter((c) => c !== cat)
+                                : [...field.value, cat],
+                            )
+                          }
+                        >
                           {t(`landing.nav.${cat}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                        </ChipToggle>
+                      )
+                    })}
+                  </div>
                 )}
               />
               <p className="mt-1 text-xs text-muted-foreground">
@@ -332,6 +380,55 @@ export function StudioCourseEditPage() {
                   }}
                 />
                 <p className="mt-1 text-xs text-muted-foreground">{t('studio.authorHelp')}</p>
+              </div>
+            )}
+
+            {isAdmin && (
+              <div>
+                <Label>{t('studio.coAuthorsLabel')}</Label>
+                <Controller
+                  name="coAuthorIds"
+                  control={control}
+                  render={({ field }) => {
+                    const ownerId = selectedAuthorId || course.author.id
+                    // Current co-authors stay visible even when the admin list misses them.
+                    const base = authors ?? []
+                    const current = (course.authors ?? []).filter(
+                      (a) => !base.some((b) => b.id === a.id),
+                    )
+                    const options = [...base, ...current].filter((a) => a.id !== ownerId)
+                    if (!options.length) {
+                      return (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {t('studio.coAuthorsEmpty')}
+                        </p>
+                      )
+                    }
+                    return (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {options.map((a) => {
+                          const active = field.value.includes(a.id)
+                          return (
+                            <ChipToggle
+                              key={a.id}
+                              active={active}
+                              onToggle={() =>
+                                field.onChange(
+                                  active
+                                    ? field.value.filter((cid) => cid !== a.id)
+                                    : [...field.value, a.id],
+                                )
+                              }
+                            >
+                              {a.fullName}
+                            </ChipToggle>
+                          )
+                        })}
+                      </div>
+                    )
+                  }}
+                />
+                <p className="mt-1 text-xs text-muted-foreground">{t('studio.coAuthorsHelp')}</p>
               </div>
             )}
 

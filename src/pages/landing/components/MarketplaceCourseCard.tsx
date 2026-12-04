@@ -9,7 +9,7 @@ import { useCartStore } from '@/features/cart/store/cart.store'
 import { useMyEnrollments } from '@/features/enrollments/useMyEnrollments'
 import { formatPriceCents } from '@/lib/format-price'
 import { cn } from '@/lib/utils'
-import { getCategoryLabel } from '@/features/courses/course-categories'
+import { getCategoryLabels } from '@/features/courses/course-categories'
 import type { Course } from '@/shared/types'
 
 interface Props {
@@ -41,7 +41,7 @@ export function MarketplaceCourseCard({ course, index = 0, compact = false }: Pr
       title: course.title,
       coverUrl: course.coverUrl,
       priceCents: course.priceCents,
-      category: getCategoryLabel(course.category, t),
+      category: getCategoryLabels(course, t).join(' · '),
     })
 
     if (added) {
@@ -70,8 +70,15 @@ export function MarketplaceCourseCard({ course, index = 0, compact = false }: Pr
             <BrandIcon className="h-14 w-14 opacity-50" />
           </div>
         )}
-        <span className="absolute left-3 top-3 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium backdrop-blur-sm">
-          {getCategoryLabel(course.category, t)}
+        <span className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1">
+          {getCategoryLabels(course, t).map((label) => (
+            <span
+              key={label}
+              className="rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium backdrop-blur-sm"
+            >
+              {label}
+            </span>
+          ))}
         </span>
       </Link>
 

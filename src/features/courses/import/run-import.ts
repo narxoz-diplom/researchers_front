@@ -51,7 +51,11 @@ export async function runCourseImport(
       .post<Course>(API.courses.create, {
         title: pkg.manifest.title,
         description: pkg.manifest.description ?? '',
-        ...(pkg.manifest.category ? { category: pkg.manifest.category } : {}),
+        ...(pkg.manifest.categories?.length
+          ? { categories: pkg.manifest.categories }
+          : pkg.manifest.category
+            ? { categories: [pkg.manifest.category] }
+            : {}),
         ...(pkg.manifest.priceCents != null ? { priceCents: pkg.manifest.priceCents } : {}),
         ...(options.authorId ? { authorId: options.authorId } : {}),
       })

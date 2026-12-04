@@ -13,7 +13,7 @@ import { StatusBadge } from '@/shared/ui/StatusBadge'
 import { api, extractApiError } from '@/shared/api/axios'
 import { API } from '@/shared/api/endpoints'
 import type { Course } from '@/shared/types'
-import { getCategoryLabel } from '@/features/courses/course-categories'
+import { getCategoryLabels } from '@/features/courses/course-categories'
 import { useDeleteCourse } from '@/features/courses/hooks/useDeleteCourse'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 
@@ -43,7 +43,7 @@ export function StudioCoursesPage() {
       api.post<Course>(API.courses.create, {
         title: t('common.newCourse'),
         description: '',
-        category: 'publication',
+        categories: ['publication'],
       }).then((r) => r.data),
     onSuccess: (course) => {
       void qc.invalidateQueries({ queryKey: ['courses', 'mine'] })
@@ -145,7 +145,7 @@ export function StudioCoursesPage() {
                   <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                     <StatusBadge status={course.status} />
                     <span className="text-xs text-muted-foreground">
-                      {getCategoryLabel(course.category, t)}
+                      {getCategoryLabels(course, t).join(' · ')}
                     </span>
                     <span className="text-xs text-muted-foreground">
                       {t('common.lessonsCount', { count: course.lessonsCount })}

@@ -5,6 +5,7 @@ import { Loader2, Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { BrandIcon } from '@/shared/components/BrandIcon'
 import { useCourseSearch } from '@/features/courses/hooks/useCourseSearch'
+import { getCategoryLabels } from '@/features/courses/course-categories'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { cn } from '@/lib/utils'
 import type { Course } from '@/shared/types'
@@ -143,9 +144,9 @@ export function NavbarSearch({
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{course.title}</p>
-                      {course.category && (
-                        <p className="truncate text-xs text-muted-foreground">{course.category}</p>
-                      )}
+                      <p className="truncate text-xs text-muted-foreground">
+                        {getCategoryLabels(course, t).join(' · ')}
+                      </p>
                     </div>
                   </button>
                 </li>

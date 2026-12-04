@@ -28,3 +28,22 @@ export function getCategoryLabel(
   }
   return category?.trim() || t('landing.marketplace.defaultCategory')
 }
+
+/** Section codes of a course; falls back to the deprecated single `category`. */
+export function getCourseCategories(course: {
+  category?: string | null
+  categories?: string[] | null
+}): string[] {
+  if (course.categories?.length) return course.categories
+  return course.category?.trim() ? [course.category] : []
+}
+
+/** Translated labels of every section the course belongs to (at least one). */
+export function getCategoryLabels(
+  course: { category?: string | null; categories?: string[] | null },
+  t: TFunction,
+): string[] {
+  const codes = getCourseCategories(course)
+  if (!codes.length) return [t('landing.marketplace.defaultCategory')]
+  return codes.map((code) => getCategoryLabel(code, t))
+}

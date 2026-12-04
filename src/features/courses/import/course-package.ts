@@ -28,7 +28,10 @@ export interface CoursePackageManifest {
   version?: number
   title: string
   description: string
+  /** Deprecated single-section form of `categories`. */
   category?: 'publication' | 'methods' | 'tools' | 'wellness'
+  /** Landing sections the course belongs to (one or several). */
+  categories?: ('publication' | 'methods' | 'tools' | 'wellness')[]
   priceCents?: number
   cover?: string
   publish?: boolean

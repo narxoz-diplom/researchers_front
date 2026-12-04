@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-import { getCategoryLabel } from '@/features/courses/course-categories'
-import type { Course } from '@/shared/types'
+import { getCategoryLabels } from '@/features/courses/course-categories'
+import { courseAuthors, type Course } from '@/shared/types'
 
 interface Props {
   course: Course
@@ -39,10 +39,16 @@ export function CourseCard({ course, onClick }: Props) {
             <BrandIcon className="h-14 w-14 opacity-50" />
           </div>
         )}
-        <div className="absolute left-3 top-3">
-          <Badge variant="secondary" className="bg-background/90 text-xs backdrop-blur-sm">
-            {getCategoryLabel(course.category, t)}
-          </Badge>
+        <div className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1">
+          {getCategoryLabels(course, t).map((label) => (
+            <Badge
+              key={label}
+              variant="secondary"
+              className="bg-background/90 text-xs backdrop-blur-sm"
+            >
+              {label}
+            </Badge>
+          ))}
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
       </div>
@@ -53,12 +59,20 @@ export function CourseCard({ course, onClick }: Props) {
         </h3>
 
         <div className="flex items-center gap-2">
-          <Avatar className="h-6 w-6">
-            <AvatarFallback className="text-xs bg-primary/10 text-primary">
-              {course.author.fullName[0]}
-            </AvatarFallback>
-          </Avatar>
-          <span className="text-xs text-muted-foreground truncate">{course.author.fullName}</span>
+          <div className="flex -space-x-2">
+            {courseAuthors(course).slice(0, 3).map((a) => (
+              <Avatar key={a.id} className="h-6 w-6 ring-2 ring-card">
+                <AvatarFallback className="text-xs bg-primary/10 text-primary">
+                  {a.fullName[0]}
+                </AvatarFallback>
+              </Avatar>
+            ))}
+          </div>
+          <span className="text-xs text-muted-foreground truncate">
+            {courseAuthors(course)
+              .map((a) => a.fullName)
+              .join(', ')}
+          </span>
         </div>
 
         <div className="mt-auto flex items-center gap-3">
