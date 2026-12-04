@@ -62,10 +62,10 @@ export function LandingHeader({
                 </Link>
               )}
               <Link
-                to={catalogHref}
+                to={user ? catalogHref : '/auth/register'}
                 className={cn(buttonVariants({ size: 'sm' }), 'h-9 px-3 sm:px-4 shadow-sm')}
               >
-                {user ? t('landing.goToCatalog') : t('landing.start')}
+                {user ? t('landing.goToCatalog') : t('landing.register')}
               </Link>
             </div>
 
@@ -120,11 +120,11 @@ export function LandingHeader({
                     </Link>
                   )}
                   <Link
-                    to={catalogHref}
+                    to={user ? catalogHref : '/auth/register'}
                     onClick={() => setMobileOpen(false)}
                     className={buttonVariants({ className: 'w-full' })}
                   >
-                    {user ? t('landing.goToCatalog') : t('landing.start')}
+                    {user ? t('landing.goToCatalog') : t('landing.register')}
                   </Link>
                 </div>
               </SheetContent>

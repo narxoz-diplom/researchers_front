@@ -34,7 +34,7 @@ export function PublicBrowseLayout() {
                   {t('landing.login')}
                 </Link>
                 <Link to="/auth/register" className={cn(buttonVariants({ size: 'sm' }), 'h-9')}>
-                  {t('landing.start')}
+                  {t('landing.register')}
                 </Link>
               </>
             )}

@@ -727,7 +727,8 @@
       "readMore": "Подробнее"
     },
     "menu": "Меню",
-    "menuSections": "Разделы"
+    "menuSections": "Разделы",
+    "register": "Регистрация"
   },
   "search": {
     "noResults": "Ничего не найдено",
