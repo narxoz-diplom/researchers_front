@@ -73,7 +73,10 @@ export function CourseDetailPage() {
   if (isError) return <ErrorState onRetry={() => void refetch()} />
   if (!course) return null
 
-  const isOwner = user?.id === course.author.id || user?.role === 'ADMIN'
+  // Co-authors manage the course like its owner.
+  const isOwner =
+    user?.role === 'ADMIN' ||
+    courseAuthors(course).some((a) => a.id === user?.id)
   const isSubscriber = user?.role === 'SUBSCRIBER'
   const lessons = course.lessons
   const firstLessonId = lessons[0]?.id
