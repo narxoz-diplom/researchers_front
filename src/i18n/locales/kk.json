@@ -419,7 +419,10 @@
       "mailTemplateBody": "Хат мәтіні",
       "mailTemplatePlaceholders": "Қолжетімді айнымалылар:",
       "mailTemplateSaved": "Шаблон сақталды",
-      "mailTemplateSaveFailed": "Шаблонды сақтау сәтсіз аяқталды"
+      "mailTemplateSaveFailed": "Шаблонды сақтау сәтсіз аяқталды",
+      "approvalMailFailed": "Аккаунт расталды, бірақ хат жіберілмеді: {{detail}}",
+      "approvalMailResent": "Растау хаты {{to}} адресіне жіберілді",
+      "resendApprovalMail": "Растау хатын жіберу"
     },
     "payments": {
       "title": "Өтінімдер мен төлемдер",

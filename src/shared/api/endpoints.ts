@@ -19,6 +19,7 @@ export const API = {
     password: (id: string) => `/users/${id}/password`,
     role: (id: string) => `/users/${id}/role`,
     verifyEmail: (id: string) => `/users/${id}/verify-email`,
+    approvalMail: (id: string) => `/users/${id}/approval-mail`,
   },
   courses: {
     list: '/courses',

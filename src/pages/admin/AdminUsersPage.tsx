@@ -219,12 +219,41 @@ export function AdminUsersPage() {
   })
 
   const { mutate: verifyEmail } = useMutation({
-    mutationFn: (userId: string) => api.patch(API.users.verifyEmail(userId)),
-    onSuccess: () => {
+    mutationFn: (userId: string) =>
+      api
+        .patch<{ approvalMailSent: boolean; approvalMailError?: string }>(
+          API.users.verifyEmail(userId),
+        )
+        .then((r) => r.data),
+    onSuccess: (data) => {
       void qc.invalidateQueries({ queryKey: ['admin', 'users'] })
-      toast.success(t('admin.users.emailVerified'))
+      // The account is confirmed either way; a refused letter must not look like one.
+      if (data.approvalMailSent) {
+        toast.success(t('admin.users.emailVerified'))
+      } else {
+        toast.warning(
+          t('admin.users.approvalMailFailed', {
+            detail: data.approvalMailError ?? '',
+          }),
+          { duration: 10000 },
+        )
+      }
     },
     onError: () => toast.error(t('admin.users.verifyEmailFailed')),
+  })
+
+  const { mutate: resendApprovalMail, isPending: resendingApproval } = useMutation({
+    mutationFn: (userId: string) =>
+      api.post<{ sent: true; to: string }>(API.users.approvalMail(userId)).then((r) => r.data),
+    onSuccess: (data) =>
+      toast.success(t('admin.users.approvalMailResent', { to: data.to })),
+    onError: (err) => {
+      const detail = (extractApiError(err) as { detail?: string } | null)?.detail
+      toast.error(
+        t('admin.users.approvalMailFailed', { detail: detail ?? '' }),
+        { duration: 10000 },
+      )
+    },
   })
 
   const { mutate: deleteUser } = useMutation({
@@ -380,10 +409,21 @@ export function AdminUsersPage() {
               <Button variant="outline" size="sm" className="flex-1" onClick={() => openPasswordDialog(user)}>
                 {t('admin.users.resetPassword')}
               </Button>
-              {user.emailVerified === false && (
+              {user.emailVerified === false ? (
                 <Button variant="outline" size="sm" className="flex-1" onClick={() => verifyEmail(user.id)}>
                   <MailCheck className="h-4 w-4 mr-1" />
                   {t('admin.users.verifyEmail')}
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  disabled={resendingApproval}
+                  onClick={() => resendApprovalMail(user.id)}
+                >
+                  <MailCheck className="h-4 w-4 mr-1" />
+                  {t('admin.users.resendApprovalMail')}
                 </Button>
               )}
               <Button
@@ -478,9 +518,13 @@ export function AdminUsersPage() {
                       <DropdownMenuItem onClick={() => openPasswordDialog(user)}>
                         {t('admin.users.resetPassword')}
                       </DropdownMenuItem>
-                      {user.emailVerified === false && (
+                      {user.emailVerified === false ? (
                         <DropdownMenuItem onClick={() => verifyEmail(user.id)}>
                           {t('admin.users.verifyEmail')}
+                        </DropdownMenuItem>
+                      ) : (
+                        <DropdownMenuItem onClick={() => resendApprovalMail(user.id)}>
+                          {t('admin.users.resendApprovalMail')}
                         </DropdownMenuItem>
                       )}
                       <DropdownMenuItem

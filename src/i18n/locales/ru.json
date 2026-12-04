@@ -419,7 +419,10 @@
       "mailTemplateBody": "Текст письма",
       "mailTemplatePlaceholders": "Доступные переменные:",
       "mailTemplateSaved": "Шаблон сохранён",
-      "mailTemplateSaveFailed": "Не удалось сохранить шаблон"
+      "mailTemplateSaveFailed": "Не удалось сохранить шаблон",
+      "approvalMailFailed": "Аккаунт подтверждён, но письмо не отправлено: {{detail}}",
+      "approvalMailResent": "Письмо о подтверждении отправлено на {{to}}",
+      "resendApprovalMail": "Отправить письмо о подтверждении"
     },
     "payments": {
       "title": "Заявки и оплаты",
