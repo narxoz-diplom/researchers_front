@@ -224,14 +224,19 @@ export function AdminUsersPage() {
   })
 
   const { mutate: verifyEmail, isPending: verifyingEmail } = useMutation({
-    mutationFn: (userId: string) =>
+    mutationFn: ({ userId, sendMail }: { userId: string; sendMail: boolean }) =>
       api
         .patch<{ approvalMailSent: boolean; approvalMailError?: string }>(
           API.users.verifyEmail(userId),
+          { sendMail },
         )
         .then((r) => r.data),
-    onSuccess: (data) => {
+    onSuccess: (data, { sendMail }) => {
       void qc.invalidateQueries({ queryKey: ['admin', 'users'] })
+      if (!sendMail) {
+        toast.success(t('admin.users.emailVerifiedNoMail'))
+        return
+      }
       // The account is confirmed either way; a refused letter must not look like one.
       if (data.approvalMailSent) {
         toast.success(t('admin.users.emailVerified'))
@@ -389,9 +394,18 @@ export function AdminUsersPage() {
                   variant="outline"
                   className="h-7 px-2 text-xs"
                   disabled={verifyingEmail}
-                  onClick={() => verifyEmail(u.id)}
+                  onClick={() => verifyEmail({ userId: u.id, sendMail: true })}
                 >
                   {t('admin.users.verifyEmail')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 px-2 text-xs"
+                  disabled={verifyingEmail}
+                  onClick={() => verifyEmail({ userId: u.id, sendMail: false })}
+                >
+                  {t('admin.users.verifyEmailNoMail')}
                 </Button>
               </li>
             ))}
@@ -441,10 +455,25 @@ export function AdminUsersPage() {
                 {t('admin.users.resetPassword')}
               </Button>
               {user.emailVerified === false ? (
-                <Button variant="outline" size="sm" className="flex-1" onClick={() => verifyEmail(user.id)}>
-                  <MailCheck className="h-4 w-4 mr-1" />
-                  {t('admin.users.verifyEmail')}
-                </Button>
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => verifyEmail({ userId: user.id, sendMail: true })}
+                  >
+                    <MailCheck className="h-4 w-4 mr-1" />
+                    {t('admin.users.verifyEmail')}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => verifyEmail({ userId: user.id, sendMail: false })}
+                  >
+                    {t('admin.users.verifyEmailNoMail')}
+                  </Button>
+                </>
               ) : (
                 <Button
                   variant="outline"
@@ -550,9 +579,18 @@ export function AdminUsersPage() {
                         {t('admin.users.resetPassword')}
                       </DropdownMenuItem>
                       {user.emailVerified === false ? (
-                        <DropdownMenuItem onClick={() => verifyEmail(user.id)}>
-                          {t('admin.users.verifyEmail')}
-                        </DropdownMenuItem>
+                        <>
+                          <DropdownMenuItem
+                            onClick={() => verifyEmail({ userId: user.id, sendMail: true })}
+                          >
+                            {t('admin.users.verifyEmail')}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => verifyEmail({ userId: user.id, sendMail: false })}
+                          >
+                            {t('admin.users.verifyEmailNoMail')}
+                          </DropdownMenuItem>
+                        </>
                       ) : (
                         <DropdownMenuItem onClick={() => resendApprovalMail(user.id)}>
                           {t('admin.users.resendApprovalMail')}

@@ -427,7 +427,9 @@
       "approvalMailFailed": "Аккаунт расталды, бірақ хат жіберілмеді: {{detail}}",
       "approvalMailResent": "Растау хаты {{to}} адресіне жіберілді",
       "resendApprovalMail": "Растау хатын жіберу",
-      "pendingBanner": "Расталмаған тіркелулер: {{count}} — растауды күтіп тұр"
+      "pendingBanner": "Расталмаған тіркелулер: {{count}} — растауды күтіп тұр",
+      "verifyEmailNoMail": "Хатсыз растау",
+      "emailVerifiedNoMail": "Тіркелу расталды — хат жіберілген жоқ"
     },
     "payments": {
       "title": "Өтінімдер мен төлемдер",
