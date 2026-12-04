@@ -25,9 +25,13 @@ export interface AuthResponse {
 }
 
 export interface RegisterResponse {
-  /** The account waits for an administrator's confirmation; no email is sent. */
+  /** Activated by the emailed confirmation link, or by an administrator. */
   message: 'AWAIT_ADMIN_APPROVAL'
   email: string
+  /** Outside production without SMTP: the link that would have been emailed. */
+  devVerifyUrl?: string
+  /** The confirmation email could not be sent; the admin path still works. */
+  mailFailed?: true
 }
 
 export interface MessageResponse {

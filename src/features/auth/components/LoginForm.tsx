@@ -100,9 +100,17 @@ export function LoginForm() {
                   {form.formState.errors.root.message}
                 </p>
                 {needsVerification && (
-                  <p className="text-center text-xs text-muted-foreground">
-                    {t('auth.awaitApprovalHint')}
-                  </p>
+                  <>
+                    <p className="text-center text-xs text-muted-foreground">
+                      {t('auth.awaitApprovalHint')}
+                    </p>
+                    <Link
+                      to={`/auth/check-email?email=${encodeURIComponent(form.getValues('email'))}`}
+                      className="text-xs text-primary hover:underline"
+                    >
+                      {t('auth.resendVerification')}
+                    </Link>
+                  </>
                 )}
               </div>
             )}

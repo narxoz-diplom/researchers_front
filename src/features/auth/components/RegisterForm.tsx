@@ -58,6 +58,7 @@ export function RegisterForm() {
           toast.success(t('auth.approvalSentToast'))
           void navigate(`/auth/check-email?email=${encodeURIComponent(data.email)}`, {
             replace: true,
+            state: { devVerifyUrl: data.devVerifyUrl, mailFailed: data.mailFailed },
           })
         },
         onError: (err) => {

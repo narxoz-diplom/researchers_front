@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useMutation } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { CheckCircle, Loader2, Mail, XCircle } from 'lucide-react'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { authApi } from '@/features/auth/api'
 import { extractApiError } from '@/shared/api/axios'
@@ -10,11 +12,24 @@ import { cn } from '@/lib/utils'
 
 type Status = 'loading' | 'success' | 'error'
 
-/** After registration: the request went to the administrator, no email step. */
+/** After registration: the emailed link or the administrator activates the account. */
 export function CheckEmailPage() {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const email = searchParams.get('email') ?? ''
+  const state = useLocation().state as
+    | { devVerifyUrl?: string; mailFailed?: true }
+    | null
+  const [devVerifyUrl, setDevVerifyUrl] = useState(state?.devVerifyUrl)
+
+  const { mutate: resend, isPending: resending } = useMutation({
+    mutationFn: () => authApi.resendVerification(email),
+    onSuccess: (data) => {
+      if (data.devVerifyUrl) setDevVerifyUrl(data.devVerifyUrl)
+      toast.success(t('auth.verificationResent'))
+    },
+    onError: () => toast.error(t('auth.verificationResendFailed')),
+  })
 
   return (
     <Card className="rounded-2xl shadow-sm border-border">
@@ -29,10 +44,32 @@ export function CheckEmailPage() {
         {email && (
           <p className="rounded-xl bg-muted px-4 py-3 text-sm font-medium break-all">{email}</p>
         )}
+        <p className="text-sm text-muted-foreground">
+          {state?.mailFailed ? t('auth.verifyMailFailed') : t('auth.selfVerifyHint')}
+        </p>
         <p className="text-sm text-muted-foreground">{t('auth.approvalSentHint')}</p>
+        {devVerifyUrl && (
+          <a
+            href={devVerifyUrl}
+            className="break-all rounded-xl border border-dashed border-border px-4 py-3 text-xs text-primary hover:underline"
+          >
+            {devVerifyUrl}
+          </a>
+        )}
         <Link to="/auth/login" className={cn(buttonVariants(), 'w-full')}>
           {t('auth.loginLink')}
         </Link>
+        {email && (
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={resending}
+            onClick={() => resend()}
+          >
+            {resending ? t('common.sending') : t('auth.resendVerification')}
+          </Button>
+        )}
       </CardContent>
     </Card>
   )

@@ -157,7 +157,12 @@ export function AdminUsersPage() {
       api
         .get<{ data: User[]; meta: Meta }>(API.users.list, { params: { search: search || undefined } })
         .then((r) => r.data),
+    // Fresh registrations must show up on every visit, not from the cache.
+    staleTime: 0,
+    refetchOnMount: 'always',
   })
+
+  const pendingUsers = (data?.data ?? []).filter((u) => u.emailVerified === false)
 
   const { mutate: changeRole, isPending: changingRole } = useMutation({
     mutationFn: ({ userId, role }: { userId: string; role: Role }) =>
@@ -218,7 +223,7 @@ export function AdminUsersPage() {
     },
   })
 
-  const { mutate: verifyEmail } = useMutation({
+  const { mutate: verifyEmail, isPending: verifyingEmail } = useMutation({
     mutationFn: (userId: string) =>
       api
         .patch<{ approvalMailSent: boolean; approvalMailError?: string }>(
@@ -365,6 +370,32 @@ export function AdminUsersPage() {
         <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200">
           <MailWarning className="mt-0.5 h-4 w-4 shrink-0" />
           <p>{t('admin.users.mailNotConfigured')}</p>
+        </div>
+      )}
+
+      {pendingUsers.length > 0 && (
+        <div className="mb-4 rounded-xl border border-primary/40 bg-primary/5 p-4 text-sm">
+          <p className="font-medium">
+            {t('admin.users.pendingBanner', { count: pendingUsers.length })}
+          </p>
+          <ul className="mt-2 space-y-1">
+            {pendingUsers.map((u) => (
+              <li key={u.id} className="flex flex-wrap items-center gap-2">
+                <span className="truncate">
+                  {u.fullName} · <span className="text-muted-foreground">{u.email}</span>
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 px-2 text-xs"
+                  disabled={verifyingEmail}
+                  onClick={() => verifyEmail(u.id)}
+                >
+                  {t('admin.users.verifyEmail')}
+                </Button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
