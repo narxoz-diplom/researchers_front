@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
-import { ArrowLeft, Lock } from 'lucide-react'
+import { ArrowLeft, Lock, MessageCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -231,6 +231,21 @@ export function CheckoutPage() {
           {t('checkout.qrHint')}
         </p>
       </div>
+
+      <a
+        href="https://wa.me/77771550544"
+        target="_blank"
+        rel="noreferrer"
+        className="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm transition-colors hover:bg-emerald-500/20"
+      >
+        <MessageCircle className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <span>
+          {t('checkout.receiptWhatsapp')}{' '}
+          <span className="font-semibold whitespace-nowrap text-emerald-700 dark:text-emerald-300">
+            +7 777 155 05 44
+          </span>
+        </span>
+      </a>
 
       <div className="mb-6 space-y-3">
         {lines.map((line) => (
