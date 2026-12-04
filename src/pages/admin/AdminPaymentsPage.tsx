@@ -217,12 +217,18 @@ export function AdminPaymentsPage() {
     })
   }
 
-  function renderActions(row: AdminEnrollment) {
+  function renderActions(row: AdminEnrollment, stacked = false) {
     const canDecide = row.status === 'PAID'
     const canAdjust = row.status === 'PAID' || row.status === 'UNDERPAID'
     const canReject = row.status === 'PENDING' || row.status === 'PAID' || row.status === 'UNDERPAID'
     return (
-      <div className="flex flex-wrap gap-2 sm:justify-end">
+      <div
+        className={
+          stacked
+            ? 'ml-auto flex w-44 flex-col items-stretch gap-1.5'
+            : 'flex flex-wrap gap-2 sm:justify-end'
+        }
+      >
         {canDecide && (
           <>
             <Button size="sm" disabled={approving} onClick={() => approve(row)}>
@@ -496,11 +502,13 @@ export function AdminPaymentsPage() {
                 {rows.map((row) => (
                   <Fragment key={row.id}>
                     <TableRow>
-                      <TableCell>
+                      <TableCell className="whitespace-normal align-top">
                         <div className="font-medium">{row.user?.fullName}</div>
-                        <div className="text-xs text-muted-foreground">{row.user?.email}</div>
+                        <div className="text-xs text-muted-foreground break-all">
+                          {row.user?.email}
+                        </div>
                       </TableCell>
-                      <TableCell className="text-sm">
+                      <TableCell className="whitespace-normal align-top text-sm">
                         {row.course.title}
                         {row.adminPaymentNote && (
                           <p className="mt-1 max-w-xs text-xs text-amber-700 dark:text-amber-300">
@@ -513,7 +521,7 @@ export function AdminPaymentsPage() {
                       <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                         {when(row.updatedAt)}
                       </TableCell>
-                      <TableCell className="text-right">{renderActions(row)}</TableCell>
+                      <TableCell className="w-48 align-top">{renderActions(row, true)}</TableCell>
                     </TableRow>
                     {expanded.has(row.id) && (
                       <TableRow className="bg-muted/30 hover:bg-muted/30">
