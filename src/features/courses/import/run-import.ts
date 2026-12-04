@@ -28,6 +28,7 @@ export async function runCourseImport(
     1 +
     (pkg.cover ? 1 : 0) +
     pkg.lessons.reduce((n, l) => n + 1 + l.videos.length + l.materials.length, 0) +
+    (pkg.manifest.reviews?.length ?? 0) +
     (pkg.manifest.publish ? 1 : 0)
   let done = 0
   let currentStep = ''
@@ -108,6 +109,16 @@ export async function runCourseImport(
         })
         done += 1
       }
+    }
+
+    for (const [index, review] of (pkg.manifest.reviews ?? []).entries()) {
+      report(`Отзыв ${index + 1}: ${review.authorName}`)
+      await api.post(API.courses.reviews(course.id), {
+        authorName: review.authorName,
+        text: review.text,
+        orderNumber: index + 1,
+      })
+      done += 1
     }
 
     if (pkg.manifest.publish) {

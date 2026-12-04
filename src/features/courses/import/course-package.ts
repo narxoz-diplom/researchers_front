@@ -24,6 +24,11 @@ export interface PackageLesson {
   materials?: PackageMaterial[]
 }
 
+export interface PackageReview {
+  authorName: string
+  text: string
+}
+
 export interface CoursePackageManifest {
   version?: number
   title: string
@@ -36,6 +41,8 @@ export interface CoursePackageManifest {
   cover?: string
   publish?: boolean
   lessons: PackageLesson[]
+  /** Testimonials shown on the course page. */
+  reviews?: PackageReview[]
 }
 
 export interface ParsedLesson {

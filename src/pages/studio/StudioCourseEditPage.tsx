@@ -27,7 +27,7 @@ import {
 } from '@/features/courses/course-categories'
 import { cn } from '@/lib/utils'
 
-import type { Course, Lesson, LessonSummary, User } from '@/shared/types'
+import type { Course, CourseReview, Lesson, LessonSummary, User } from '@/shared/types'
 import { useDeleteCourse } from '@/features/courses/hooks/useDeleteCourse'
 
 function CourseCoverPreview({ url }: { url: string }) {
@@ -129,6 +129,33 @@ export function StudioCourseEditPage() {
     queryKey: ['lessons', id],
     queryFn: () => api.get<LessonSummary[]>(API.lessons.byCourse(id!)).then((r) => r.data),
     enabled: !!id,
+  })
+
+  const { data: reviews } = useQuery({
+    queryKey: ['course-reviews', id],
+    queryFn: () => api.get<CourseReview[]>(API.courses.reviews(id!)).then((r) => r.data),
+    enabled: !!id,
+  })
+  const [reviewName, setReviewName] = useState('')
+  const [reviewText, setReviewText] = useState('')
+  const { mutate: addReview, isPending: addingReview } = useMutation({
+    mutationFn: () =>
+      api.post(API.courses.reviews(id!), {
+        authorName: reviewName.trim(),
+        text: reviewText.trim(),
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['course-reviews', id] })
+      setReviewName('')
+      setReviewText('')
+      toast.success(t('studio.reviewAdded'))
+    },
+    onError: () => toast.error(t('studio.reviewSaveFailed')),
+  })
+  const { mutate: deleteReview } = useMutation({
+    mutationFn: (reviewId: string) => api.delete(API.courses.review(id!, reviewId)),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['course-reviews', id] }),
+    onError: () => toast.error(t('studio.reviewSaveFailed')),
   })
 
   const { register, handleSubmit, reset, control, setValue } = useForm<CourseForm>({
@@ -568,6 +595,60 @@ export function StudioCourseEditPage() {
               ))}
             </div>
           )}
+
+          <div className="mt-10">
+            <h2 className="text-lg font-semibold">{t('studio.reviewsTitle')}</h2>
+            <p className="mb-3 mt-1 text-xs text-muted-foreground">{t('studio.reviewsHelp')}</p>
+            {!!reviews?.length && (
+              <div className="mb-4 flex flex-col gap-2">
+                {reviews.map((review) => (
+                  <div key={review.id} className="flex items-start gap-3 rounded-xl border bg-card p-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium">{review.authorName}</p>
+                      <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">
+                        {review.text}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="shrink-0 text-destructive"
+                      onClick={() => {
+                        if (window.confirm(t('studio.reviewDeleteConfirm'))) deleteReview(review.id)
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="space-y-2 rounded-xl border p-3">
+              <Input
+                placeholder={t('studio.reviewNamePlaceholder')}
+                value={reviewName}
+                maxLength={120}
+                onChange={(e) => setReviewName(e.target.value)}
+              />
+              <Textarea
+                placeholder={t('studio.reviewTextPlaceholder')}
+                rows={3}
+                maxLength={2000}
+                value={reviewText}
+                onChange={(e) => setReviewText(e.target.value)}
+              />
+              <Button
+                type="button"
+                size="sm"
+                disabled={addingReview || reviewName.trim().length === 0 || reviewText.trim().length === 0}
+                onClick={() => addReview()}
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                {t('studio.reviewAdd')}
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

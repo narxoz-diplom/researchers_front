@@ -43,6 +43,8 @@ export const API = {
       `/courses/${courseId}/enrollments/${enrollmentId}/request-more`,
     enrollmentAdjustAmount: (courseId: string, enrollmentId: string) =>
       `/courses/${courseId}/enrollments/${enrollmentId}/adjust-amount`,
+    reviews: (courseId: string) => `/courses/${courseId}/reviews`,
+    review: (courseId: string, reviewId: string) => `/courses/${courseId}/reviews/${reviewId}`,
   },
   adminEnrollments: {
     list: '/admin/enrollments',

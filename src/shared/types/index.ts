@@ -118,6 +118,14 @@ export function canManageCourses(user: Pick<User, 'role' | 'authorStatus'> | nul
   return user.role === 'ADMIN' || (user.role === 'AUTHOR' && user.authorStatus === 'APPROVED')
 }
 
+/** Curated testimonial on the course page, written in by the course's editors. */
+export interface CourseReview {
+  id: string
+  authorName: string
+  text: string
+  orderNumber: number
+}
+
 export interface CourseAuthor {
   id: string
   fullName: string

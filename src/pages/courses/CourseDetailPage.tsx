@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Lock, XCircle } from 'lucide-react'
+import { ArrowLeft, Lock, Quote, XCircle } from 'lucide-react'
 import { BookMarkIcon, BrandIcon } from '@/shared/components/BrandIcon'
 import { format } from 'date-fns'
 import { useTranslation } from 'react-i18next'
@@ -19,7 +19,13 @@ import { formatPriceCents } from '@/lib/format-price'
 import { getDateLocale } from '@/lib/date-locale'
 import { TextWithLinks } from '@/shared/ui/TextWithLinks'
 import { cn } from '@/lib/utils'
-import { courseAuthors, type Course, type LessonSummary, type MyEnrollment } from '@/shared/types'
+import {
+  courseAuthors,
+  type Course,
+  type CourseReview,
+  type LessonSummary,
+  type MyEnrollment,
+} from '@/shared/types'
 
 interface CourseDetail extends Course {
   hasAccess: boolean
@@ -41,6 +47,13 @@ export function CourseDetailPage() {
     // Enrollment status is changed by the author/admin elsewhere — always show the latest one.
     staleTime: 0,
     refetchOnWindowFocus: true,
+  })
+
+  const { data: reviews } = useQuery({
+    queryKey: ['course-reviews', id],
+    queryFn: () => api.get<CourseReview[]>(API.courses.reviews(id!)).then((r) => r.data),
+    enabled: !!id,
+    staleTime: 60_000,
   })
 
   const { mutate: cancelEnrollment, isPending: cancelling } = useMutation({
@@ -236,6 +249,30 @@ export function CourseDetailPage() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {!!reviews?.length && (
+        <div className="mt-10">
+          <h2 className="mb-4 text-xl font-semibold">{t('course.reviewsTitle')}</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            {reviews.map((review) => (
+              <figure key={review.id} className="flex flex-col rounded-2xl border bg-card p-5">
+                <Quote className="mb-3 h-5 w-5 text-primary/60" />
+                <blockquote className="flex-1 whitespace-pre-line text-sm leading-relaxed">
+                  {review.text}
+                </blockquote>
+                <figcaption className="mt-4 flex items-center gap-2">
+                  <Avatar className="h-7 w-7">
+                    <AvatarFallback className="text-xs bg-primary/10 text-primary">
+                      {review.authorName[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="text-sm font-medium">{review.authorName}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
