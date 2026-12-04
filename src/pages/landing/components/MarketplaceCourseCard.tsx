@@ -3,7 +3,7 @@ import { Star } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { BrandIcon } from '@/shared/components/BrandIcon'
 import { useCartStore } from '@/features/cart/store/cart.store'
 import { useMyEnrollments } from '@/features/enrollments/useMyEnrollments'
@@ -105,6 +105,14 @@ export function MarketplaceCourseCard({ course, index = 0, compact = false }: Pr
           <span className="text-lg font-bold text-primary">
             {formatPriceCents(course.priceCents, i18n.language)}
           </span>
+          {course.priceCents === 0 ? (
+            <Link
+              to={`/courses/${course.id}`}
+              className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 shadow-sm')}
+            >
+              {t('landing.marketplace.openFree')}
+            </Link>
+          ) : (
           <Button
             size="sm"
             variant={activeEnrollment || inCart ? 'secondary' : 'default'}
@@ -120,6 +128,7 @@ export function MarketplaceCourseCard({ course, index = 0, compact = false }: Pr
                 ? t('landing.marketplace.inCart')
                 : t('landing.marketplace.addToCart')}
           </Button>
+          )}
         </div>
       </div>
     </motion.article>
