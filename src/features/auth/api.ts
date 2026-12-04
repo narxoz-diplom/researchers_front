@@ -25,12 +25,9 @@ export interface AuthResponse {
 }
 
 export interface RegisterResponse {
-  message: 'CHECK_EMAIL'
+  /** The account waits for an administrator's confirmation; no email is sent. */
+  message: 'AWAIT_ADMIN_APPROVAL'
   email: string
-  /** Local development without SMTP only: the confirmation link that would have been emailed. */
-  devVerifyUrl?: string
-  /** The account was created but the SMTP server refused the confirmation mail. */
-  mailFailed?: boolean
 }
 
 export interface MessageResponse {

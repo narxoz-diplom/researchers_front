@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
-import { Check, Copy, MailCheck, MailWarning, Search, UserPlus } from 'lucide-react'
+import { Check, Copy, FileText, MailCheck, MailWarning, Search, UserPlus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { PasswordInput } from '@/components/ui/password-input'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -53,8 +54,45 @@ export function AdminUsersPage() {
   const [editDialog, setEditDialog] = useState<User | null>(null)
   const [passwordDialog, setPasswordDialog] = useState<User | null>(null)
   const [createDialog, setCreateDialog] = useState(false)
+  const [templateDialog, setTemplateDialog] = useState(false)
+  const [templateSubject, setTemplateSubject] = useState('')
+  const [templateBody, setTemplateBody] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const qc = useQueryClient()
+
+  // The letter sent to a user when the admin confirms their registration.
+  const { data: mailTemplate, isFetching: templateLoading } = useQuery({
+    queryKey: ['admin', 'mail-template', 'registration-approved'],
+    queryFn: () =>
+      api
+        .get<{ subject: string; body: string; isDefault: boolean; placeholders: string[] }>(
+          API.admin.mailTemplate('registration-approved'),
+        )
+        .then((r) => r.data),
+    enabled: templateDialog,
+    staleTime: 60_000,
+  })
+
+  useEffect(() => {
+    if (mailTemplate) {
+      setTemplateSubject(mailTemplate.subject)
+      setTemplateBody(mailTemplate.body)
+    }
+  }, [mailTemplate])
+
+  const { mutate: saveTemplate, isPending: savingTemplate } = useMutation({
+    mutationFn: () =>
+      api.put(API.admin.mailTemplate('registration-approved'), {
+        subject: templateSubject.trim(),
+        body: templateBody.trim(),
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['admin', 'mail-template'] })
+      toast.success(t('admin.users.mailTemplateSaved'))
+      setTemplateDialog(false)
+    },
+    onError: () => toast.error(t('admin.users.mailTemplateSaveFailed')),
+  })
 
   const createForm = useForm<CreateUserForm>({
     defaultValues: { fullName: '', email: '', password: '', confirmPassword: '', role: 'ADMIN' },
@@ -270,6 +308,15 @@ export function AdminUsersPage() {
             >
               <MailCheck className="h-4 w-4" />
               {sendingTestMail ? t('common.sending') : t('admin.users.mailTest')}
+            </Button>
+            <Button
+              variant="outline"
+              className="gap-2"
+              title={t('admin.users.mailTemplateHint')}
+              onClick={() => setTemplateDialog(true)}
+            >
+              <FileText className="h-4 w-4" />
+              {t('admin.users.mailTemplate')}
             </Button>
             <Button
               className="gap-2"
@@ -637,6 +684,56 @@ export function AdminUsersPage() {
               }
             >
               {t('common.save')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={templateDialog} onOpenChange={setTemplateDialog}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{t('admin.users.mailTemplateTitle')}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">{t('admin.users.mailTemplateHint')}</p>
+          {templateLoading && !mailTemplate ? (
+            <Skeleton className="h-48 rounded-xl" />
+          ) : (
+            <div className="flex flex-col gap-4">
+              <div>
+                <Label>{t('admin.users.mailTemplateSubject')}</Label>
+                <Input
+                  className="mt-1"
+                  value={templateSubject}
+                  onChange={(e) => setTemplateSubject(e.target.value)}
+                  maxLength={200}
+                />
+              </div>
+              <div>
+                <Label>{t('admin.users.mailTemplateBody')}</Label>
+                <Textarea
+                  className="mt-1 resize-none"
+                  rows={12}
+                  value={templateBody}
+                  onChange={(e) => setTemplateBody(e.target.value)}
+                  maxLength={5000}
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t('admin.users.mailTemplatePlaceholders')}{' '}
+                  <code>{'{fullName}'}</code> · <code>{'{email}'}</code> ·{' '}
+                  <code>{'{loginUrl}'}</code>
+                </p>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setTemplateDialog(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              disabled={savingTemplate || templateSubject.trim().length < 3 || templateBody.trim().length < 10}
+              onClick={() => saveTemplate()}
+            >
+              {savingTemplate ? t('common.saving') : t('common.save')}
             </Button>
           </DialogFooter>
         </DialogContent>

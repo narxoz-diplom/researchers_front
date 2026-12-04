@@ -49,7 +49,7 @@ export function LoginForm() {
           form.setError('root', { message: t('auth.invalidCredentials') })
         } else if (apiErr?.message === 'EMAIL_NOT_VERIFIED') {
           setNeedsVerification(true)
-          form.setError('root', { message: t('auth.emailNotVerified') })
+          form.setError('root', { message: t('auth.awaitApprovalError') })
         } else {
           form.setError('root', { message: t('auth.genericError') })
         }
@@ -100,12 +100,9 @@ export function LoginForm() {
                   {form.formState.errors.root.message}
                 </p>
                 {needsVerification && (
-                  <Link
-                    to={`/auth/check-email?email=${encodeURIComponent(form.getValues('email'))}`}
-                    className="text-sm text-primary hover:underline"
-                  >
-                    {t('auth.resendVerification')}
-                  </Link>
+                  <p className="text-center text-xs text-muted-foreground">
+                    {t('auth.awaitApprovalHint')}
+                  </p>
                 )}
               </div>
             )}

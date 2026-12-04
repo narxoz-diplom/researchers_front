@@ -107,6 +107,7 @@ export const API = {
   },
   admin: {
     mailTest: '/admin/mail/test',
+    mailTemplate: (id: string) => `/admin/mail/templates/${id}`,
     subscriberChatAi: '/admin/ai-settings/subscriber-chat',
     authors: '/admin/authors',
     approveAuthor: (userId: string) => `/admin/authors/${userId}/approve`,
