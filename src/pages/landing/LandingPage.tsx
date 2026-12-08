@@ -105,7 +105,7 @@ export function LandingPage() {
               key={id}
               id={id}
               className={cn(
-                'scroll-mt-24 grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12',
+                'scroll-mt-24 lg:scroll-mt-36 grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12',
                 index % 2 === 1 && 'lg:[&>*:first-child]:order-2',
               )}
             >

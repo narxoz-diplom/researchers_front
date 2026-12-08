@@ -51,7 +51,7 @@ export function AboutSection() {
   }, [founders, fallbackParts])
 
   return (
-    <section id="about" className="scroll-mt-24">
+    <section id="about" className="scroll-mt-24 lg:scroll-mt-36">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
