@@ -13,8 +13,8 @@ import { useAuthStore } from '@/features/auth/store/auth.store'
 import { api } from '@/shared/api/axios'
 import { API } from '@/shared/api/endpoints'
 
-const WHATSAPP_URL = 'https://wa.me/77771550544'
-const WHATSAPP_LABEL = '+7 777 155 05 44'
+const WHATSAPP_URL = 'https://wa.me/77474145470'
+const WHATSAPP_LABEL = '+7 747 414 54 70'
 
 export function ContactSection() {
   const { t } = useTranslation()

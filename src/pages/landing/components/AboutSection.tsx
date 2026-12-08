@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, GraduationCap, Languages, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -8,6 +8,8 @@ import { useFounders } from '@/features/founders/hooks/useFounders'
 import type { Founder } from '@/features/founders/types'
 import { AboutPortraitVideoCard } from './AboutPortraitVideoCard'
 import { AboutVideoModal } from './AboutVideoModal'
+
+const PORTAL_ICONS = [GraduationCap, Languages, Wallet]
 
 interface AboutPart {
   title: string
@@ -36,6 +38,10 @@ export function AboutSection() {
   const navigate = useNavigate()
 
   const fallbackParts = t('landing.about.parts', { returnObjects: true }) as AboutPart[]
+  const portalHighlights = t('landing.portal.highlights', { returnObjects: true }) as {
+    title: string
+    text: string
+  }[]
 
   const columns = useMemo(() => {
     const fromApi = (founders ?? [])
@@ -57,15 +63,44 @@ export function AboutSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
-        className="mb-12"
+        className="text-center"
       >
-        <p className="mb-2 text-sm font-medium uppercase tracking-wider text-primary">
-          {t('landing.about.badge')}
+        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          {t('landing.portal.title')}
+        </h2>
+        <p className="mx-auto mt-4 max-w-3xl leading-relaxed text-muted-foreground">
+          {t('landing.portal.description')}
         </p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+          {portalHighlights.map((item, index) => {
+            const Icon = PORTAL_ICONS[index % PORTAL_ICONS.length]
+            return (
+              <div
+                key={item.title}
+                className="flex flex-col items-center gap-2 rounded-2xl border bg-card p-5 shadow-sm"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h3 className="font-semibold">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+              </div>
+            )
+          })}
+        </div>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+        className="mb-12 mt-20 text-center"
+      >
         <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {t('landing.about.title')}
         </h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
+        <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
           {t('landing.about.description')}
         </p>
       </motion.div>
