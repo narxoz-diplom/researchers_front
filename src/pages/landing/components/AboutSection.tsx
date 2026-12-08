@@ -51,13 +51,13 @@ export function AboutSection() {
   }, [founders, fallbackParts])
 
   return (
-    <section id="about" className="scroll-mt-24 lg:scroll-mt-36">
+    <section id="about" className="scroll-mt-24 lg:scroll-mt-40">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
-        className="mb-12 text-center"
+        className="mb-12"
       >
         <p className="mb-2 text-sm font-medium uppercase tracking-wider text-primary">
           {t('landing.about.badge')}
@@ -65,7 +65,7 @@ export function AboutSection() {
         <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {t('landing.about.title')}
         </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
+        <p className="mt-3 max-w-2xl text-muted-foreground">
           {t('landing.about.description')}
         </p>
       </motion.div>

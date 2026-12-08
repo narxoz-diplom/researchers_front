@@ -1,5 +1,6 @@
 export const API = {
   health: '/health',
+  feedback: '/feedback',
   auth: {
     register: '/auth/register',
     login: '/auth/login',

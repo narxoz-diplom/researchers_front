@@ -64,7 +64,7 @@ export function CourseMarketplaceSection({ catalogHref, search = '' }: Props) {
   const hiddenCount = (courses?.length ?? 0) - columns
 
   return (
-    <section id="courses" className="scroll-mt-24 lg:scroll-mt-36">
+    <section id="courses" className="scroll-mt-24 lg:scroll-mt-40">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}

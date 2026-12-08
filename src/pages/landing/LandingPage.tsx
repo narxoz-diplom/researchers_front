@@ -12,6 +12,7 @@ import type { ImageSectionId } from './types'
 import { LandingPhoto } from './LandingPhoto'
 import { LandingHeader } from './LandingHeader'
 import { AboutSection } from './components/AboutSection'
+import { ContactSection } from './components/ContactSection'
 import { CourseMarketplaceSection } from './components/CourseMarketplaceSection'
 import type { CourseSectionCategory } from '@/features/courses/course-categories'
 import {
@@ -105,7 +106,7 @@ export function LandingPage() {
               key={id}
               id={id}
               className={cn(
-                'scroll-mt-24 lg:scroll-mt-36 grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12',
+                'scroll-mt-24 lg:scroll-mt-40 grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12',
                 index % 2 === 1 && 'lg:[&>*:first-child]:order-2',
               )}
             >
@@ -170,6 +171,8 @@ export function LandingPage() {
             </div>
           </div>
         </section>
+
+        <ContactSection />
       </main>
 
       <footer className="border-t bg-muted/30">
