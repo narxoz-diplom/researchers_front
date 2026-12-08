@@ -34,7 +34,7 @@ export function LandingHeader({
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex h-[4.25rem] items-center gap-3 lg:gap-5">
+        <div className="flex h-[4.25rem] items-center gap-2 sm:gap-3 lg:gap-5">
           <BrandWordmark to="/" iconClassName="h-8 w-8" textClassName="hidden text-[15px] sm:inline" />
 
           <NavbarSearch
@@ -45,7 +45,7 @@ export function LandingHeader({
             className="mx-auto hidden min-w-0 flex-1 md:flex lg:max-w-md xl:max-w-lg"
           />
 
-          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
             <div className="flex items-center rounded-xl border border-border/60 bg-muted/30 p-0.5 shadow-sm">
               <LandingCartButton catalogHref={catalogHref} className="h-8 w-8 rounded-lg" />
               <LanguageToggle className="h-8 border-0 bg-transparent shadow-none" />
@@ -56,7 +56,8 @@ export function LandingHeader({
               {!user && (
                 <Link
                   to={loginHref}
-                  className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'h-9 px-3 sm:px-4')}
+                  // Phones get the login link from the menu sheet; the row would overflow.
+                  className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'hidden h-9 px-3 sm:inline-flex sm:px-4')}
                 >
                   {t('landing.login')}
                 </Link>

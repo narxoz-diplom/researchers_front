@@ -16,7 +16,7 @@ export function PublicBrowseLayout() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
-          <BrandWordmark to="/" iconClassName="h-7 w-7" textClassName="text-sm" />
+          <BrandWordmark to="/" iconClassName="h-7 w-7" textClassName="hidden text-sm sm:inline" />
           <NavbarSearch className="mx-auto hidden max-w-md flex-1 md:flex" />
           <div className="ml-auto flex items-center gap-2">
             <LanguageToggle className="h-8 border-0 bg-transparent shadow-none" />
