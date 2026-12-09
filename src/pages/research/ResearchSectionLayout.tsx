@@ -4,7 +4,7 @@ import { ChevronLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { RESEARCH_SECTIONS } from './sections'
 
-/** Switcher between the three «Зерттеу қызметтері» pages, above each of them. */
+/** Switcher between the «Зерттеу қызметтері» pages, above each of them. */
 export function ResearchSectionLayout() {
   const { t } = useTranslation()
 

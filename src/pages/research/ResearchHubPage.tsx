@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight } from 'lucide-react'
 import { RESEARCH_SECTIONS, RESEARCH_WORK_PATH } from './sections'
 
-/** «Зерттеу қызметтері»: the three parts, each opening a page of its own. */
+/** «Зерттеу қызметтері»: its parts, each opening a page of its own. */
 export function ResearchHubPage() {
   const { t } = useTranslation()
   const { search, hash } = useLocation()
@@ -23,7 +23,7 @@ export function ResearchHubPage() {
         </div>
       </section>
 
-      <section className="grid gap-5 md:grid-cols-3">
+      <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {RESEARCH_SECTIONS.map(({ id, path, icon: Icon }) => (
           <Link
             key={id}

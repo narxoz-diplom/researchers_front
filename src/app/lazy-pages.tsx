@@ -82,6 +82,9 @@ export const TranscriptionPage = lazy(() =>
 export const ProposalsPage = lazy(() =>
   import('@/pages/research/ProposalsPage').then((m) => ({ default: m.ProposalsPage })),
 )
+export const SampleSizePage = lazy(() =>
+  import('@/pages/research/SampleSizePage').then((m) => ({ default: m.SampleSizePage })),
+)
 export const AdminResearchRequestsPage = lazy(() =>
   import('@/pages/admin/AdminResearchRequestsPage').then((m) => ({
     default: m.AdminResearchRequestsPage,
