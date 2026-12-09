@@ -90,9 +90,11 @@ export const RESEARCH_DEADLINES = ['month', 'quarter', 'long', 'open'] as const
 
 export type ResearchDeadline = (typeof RESEARCH_DEADLINES)[number]
 
-/** Translation key of a service name; `other` is the «not sure yet» option. */
+/** Translation key of a service name; `other` is the «not sure yet» option, `transcription` a «Стенограмма» order. */
 export function researchServiceTitleKey(id: string): string {
-  return id === 'other' ? 'research.form.serviceOther' : `research.services.${id}.title`
+  if (id === 'other') return 'research.form.serviceOther'
+  if (id === 'transcription') return 'research.transcription.title'
+  return `research.services.${id}.title`
 }
 
 export function isResearchRequestServiceId(

@@ -70,6 +70,18 @@ export const OfferPage = lazy(() =>
 export const ResearchServicesPage = lazy(() =>
   import('@/pages/research/ResearchServicesPage').then((m) => ({ default: m.ResearchServicesPage })),
 )
+export const ResearchHubPage = lazy(() =>
+  import('@/pages/research/ResearchHubPage').then((m) => ({ default: m.ResearchHubPage })),
+)
+export const ResearchSectionLayout = lazy(() =>
+  import('@/pages/research/ResearchSectionLayout').then((m) => ({ default: m.ResearchSectionLayout })),
+)
+export const TranscriptionPage = lazy(() =>
+  import('@/pages/research/TranscriptionPage').then((m) => ({ default: m.TranscriptionPage })),
+)
+export const ProposalsPage = lazy(() =>
+  import('@/pages/research/ProposalsPage').then((m) => ({ default: m.ProposalsPage })),
+)
 export const AdminResearchRequestsPage = lazy(() =>
   import('@/pages/admin/AdminResearchRequestsPage').then((m) => ({
     default: m.AdminResearchRequestsPage,

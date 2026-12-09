@@ -30,7 +30,7 @@ export function ResearchServicesTeaser() {
         {featured.map(({ id, icon: Icon }) => (
           <Link
             key={id}
-            to={`/research-services?service=${id}`}
+            to={`/research-services/research?service=${id}`}
             className="group flex flex-col rounded-2xl border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -50,7 +50,7 @@ export function ResearchServicesTeaser() {
 
       <div className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm sm:text-base">{t('research.teaser.cta')}</p>
-        <Link to="/research-services#research-request-form" className={cn(buttonVariants(), 'shrink-0 gap-2')}>
+        <Link to="/research-services/research#research-request-form" className={cn(buttonVariants(), 'shrink-0 gap-2')}>
           {t('research.teaser.leaveRequest')}
           <ArrowRight className="h-4 w-4" />
         </Link>

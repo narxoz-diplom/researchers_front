@@ -18,6 +18,10 @@ import {
   AdminResearchRequestsPage,
   OfferPage,
   ResearchServicesPage,
+  ResearchHubPage,
+  ResearchSectionLayout,
+  TranscriptionPage,
+  ProposalsPage,
   CheckoutPage,
   MyRequestsPage,
   CatalogPage,
@@ -68,7 +72,20 @@ const routes: RouteObject[] = [
       { path: 'courses/:cid/lessons/:lessonId', element: <Lazy><LessonPlayerPage /></Lazy> },
       { path: 'founders/:id', element: <Lazy><FounderPage /></Lazy> },
       { path: 'offer', element: <Lazy><OfferPage /></Lazy> },
-      { path: 'research-services', element: <Lazy><ResearchServicesPage /></Lazy> },
+      {
+        path: 'research-services',
+        children: [
+          { index: true, element: <Lazy><ResearchHubPage /></Lazy> },
+          {
+            element: <Lazy><ResearchSectionLayout /></Lazy>,
+            children: [
+              { path: 'transcription', element: <Lazy><TranscriptionPage /></Lazy> },
+              { path: 'proposals', element: <Lazy><ProposalsPage /></Lazy> },
+              { path: 'research', element: <Lazy><ResearchServicesPage /></Lazy> },
+            ],
+          },
+        ],
+      },
     ],
   },
   {

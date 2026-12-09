@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { isAxiosError } from 'axios'
-import { CheckCircle, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -14,7 +13,6 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuthStore } from '@/features/auth/store/auth.store'
@@ -28,6 +26,7 @@ import {
   type ResearchRequestServiceId,
 } from '../services'
 import type { ResearchRequestPayload } from '../types'
+import { ContactFields, RequestFormFooter, RequestSent } from './RequestFormParts'
 
 export function ResearchRequestForm({
   serviceId,
@@ -99,20 +98,11 @@ export function ResearchRequestForm({
 
   if (sent) {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-2xl border bg-card p-8 text-center shadow-sm">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-          <CheckCircle className="h-7 w-7" />
-        </div>
-        <div>
-          <h3 className="text-xl font-semibold">{t('research.form.sentTitle')}</h3>
-          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            {t('research.form.sentDescription')}
-          </p>
-        </div>
-        <Button variant="outline" onClick={() => setSent(false)}>
-          {t('research.form.sendAnother')}
-        </Button>
-      </div>
+      <RequestSent
+        title={t('research.form.sentTitle')}
+        description={t('research.form.sentDescription')}
+        onAgain={() => setSent(false)}
+      />
     )
   }
 
@@ -157,70 +147,7 @@ export function ResearchRequestForm({
           )}
         />
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <FormField
-            control={form.control}
-            name="fullName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('research.form.fullName')}</FormLabel>
-                <FormControl>
-                  <Input autoComplete="name" placeholder={t('research.form.fullNamePlaceholder')} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="organization"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  {t('research.form.organization')}{' '}
-                  <span className="font-normal text-muted-foreground">{t('research.form.optional')}</span>
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    autoComplete="organization"
-                    placeholder={t('research.form.organizationPlaceholder')}
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('research.form.email')}</FormLabel>
-                <FormControl>
-                  <Input type="email" autoComplete="email" placeholder="name@example.kz" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="phone"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  {t('research.form.phone')}{' '}
-                  <span className="font-normal text-muted-foreground">{t('research.form.optional')}</span>
-                </FormLabel>
-                <FormControl>
-                  <Input type="tel" inputMode="tel" autoComplete="tel" placeholder="+7 701 123 45 67" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+        <ContactFields />
 
         <FormField
           control={form.control}
@@ -295,50 +222,7 @@ export function ResearchRequestForm({
           )}
         />
 
-        {/* Spam trap: hidden from people and screen readers, bots fill it in. */}
-        <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-          <label>
-            Website
-            <input type="text" tabIndex={-1} autoComplete="off" {...form.register('website')} />
-          </label>
-        </div>
-
-        <FormField
-          control={form.control}
-          name="consent"
-          render={({ field }) => (
-            <FormItem>
-              <label className="flex items-start gap-3 rounded-lg border bg-muted/30 p-3 text-sm leading-snug">
-                <FormControl>
-                  <input
-                    type="checkbox"
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
-                    checked={Boolean(field.value)}
-                    onChange={(e) => field.onChange(e.target.checked)}
-                    onBlur={field.onBlur}
-                    ref={field.ref}
-                  />
-                </FormControl>
-                <span>{t('research.form.consent')}</span>
-              </label>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        {form.formState.errors.root && (
-          <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-            {form.formState.errors.root.message}
-          </p>
-        )}
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted-foreground">{t('research.form.responseTime')}</p>
-          <Button type="submit" size="lg" disabled={isPending} className="gap-2">
-            <Send className="h-4 w-4" />
-            {isPending ? t('research.form.sending') : t('research.form.submit')}
-          </Button>
-        </div>
+        <RequestFormFooter isPending={isPending} submitLabel={t('research.form.submit')} />
       </form>
     </Form>
   )

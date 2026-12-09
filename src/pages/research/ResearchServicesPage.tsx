@@ -25,7 +25,7 @@ function scrollToForm() {
   document.getElementById(FORM_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-/** Public page: research services built on the platform's courses, and a request form. */
+/** «Зерттеу жұмыстарын жүргізу»: research services built on the platform's courses, and a request form. */
 export function ResearchServicesPage() {
   const { t } = useTranslation()
   const [params] = useSearchParams()
@@ -46,7 +46,7 @@ export function ResearchServicesPage() {
   }
 
   return (
-    <div className="flex flex-col gap-16 pb-16 pt-6 sm:gap-20 sm:pt-10">
+    <div className="flex flex-col gap-16 pb-16 sm:gap-20">
       <section className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/10 via-background to-primary/5 px-6 py-12 sm:px-12 sm:py-16">
         <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
         <div className="relative max-w-3xl">

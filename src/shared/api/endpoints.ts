@@ -122,6 +122,7 @@ export const API = {
   },
   researchRequests: {
     create: '/research-requests',
+    createTranscription: '/research-requests/transcription',
     adminList: '/admin/research-requests',
     adminStats: '/admin/research-requests/stats',
     adminUpdate: (id: string) => `/admin/research-requests/${id}`,

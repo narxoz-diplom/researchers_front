@@ -95,11 +95,24 @@ function RequestCard({ request }: { request: ResearchRequest }) {
     onError: () => toast.error(t('admin.researchRequests.actionFailed')),
   })
 
-  const details: { key: string; value: string | null }[] = [
-    { key: 'problem', value: request.problem },
-    { key: 'goal', value: request.goal },
-    { key: 'dataInfo', value: request.dataInfo },
-  ]
+  const isTranscription = request.serviceId === 'transcription'
+  const details: { label: string; value: string | null }[] = isTranscription
+    ? [
+        {
+          label: t('research.transcription.form.mediaLanguage'),
+          value: request.mediaLanguage ? t(`research.transcription.languages.${request.mediaLanguage}`) : null,
+        },
+        {
+          label: t('research.transcription.form.duration'),
+          value: request.durationMinutes ? String(request.durationMinutes) : null,
+        },
+        { label: t('research.transcription.form.details'), value: request.dataInfo },
+      ]
+    : [
+        { label: t('research.form.problem'), value: request.problem },
+        { label: t('research.form.goal'), value: request.goal },
+        { label: t('research.form.dataInfo'), value: request.dataInfo },
+      ]
 
   return (
     <div className="rounded-xl border bg-card p-4">
@@ -140,18 +153,39 @@ function RequestCard({ request }: { request: ResearchRequest }) {
       {open && (
         <div className="mt-4 grid gap-5 border-t pt-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <dl className="flex flex-col gap-3 text-sm">
+            {request.mediaUrl && (
+              <div>
+                <dt className="font-medium text-muted-foreground">{t('research.transcription.form.mediaUrl')}</dt>
+                <dd className="mt-0.5 break-all">
+                  <a
+                    href={request.mediaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="text-primary underline-offset-2 hover:underline"
+                  >
+                    {request.mediaUrl}
+                  </a>
+                </dd>
+              </div>
+            )}
             {details
               .filter((d) => d.value)
               .map((d) => (
-                <div key={d.key}>
-                  <dt className="font-medium text-muted-foreground">{t(`research.form.${d.key}`)}</dt>
+                <div key={d.label}>
+                  <dt className="font-medium text-muted-foreground">{d.label}</dt>
                   <dd className="mt-0.5 whitespace-pre-wrap break-words">{d.value}</dd>
                 </div>
               ))}
             {request.deadline && (
               <div>
                 <dt className="font-medium text-muted-foreground">{t('research.form.deadline')}</dt>
-                <dd className="mt-0.5">{t(`research.deadlines.${request.deadline}`)}</dd>
+                <dd className="mt-0.5">
+                  {t(
+                    isTranscription
+                      ? `research.transcription.deadlines.${request.deadline}`
+                      : `research.deadlines.${request.deadline}`,
+                  )}
+                </dd>
               </div>
             )}
             {request.userId && <p className="text-xs text-muted-foreground">{t('admin.researchRequests.fromAccount')}</p>}

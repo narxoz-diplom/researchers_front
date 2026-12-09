@@ -5,12 +5,17 @@ import type {
   ResearchRequestPayload,
   ResearchRequestStats,
   ResearchRequestStatus,
+  TranscriptionRequestPayload,
 } from './types'
 
 export const researchRequestsApi = {
   create: (payload: ResearchRequestPayload) =>
     api
       .post<{ id: string; createdAt: string }>(API.researchRequests.create, payload)
+      .then((r) => r.data),
+  createTranscription: (payload: TranscriptionRequestPayload) =>
+    api
+      .post<{ id: string; createdAt: string }>(API.researchRequests.createTranscription, payload)
       .then((r) => r.data),
   adminList: (status?: ResearchRequestStatus) =>
     api
