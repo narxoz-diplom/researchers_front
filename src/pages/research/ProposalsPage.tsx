@@ -3,7 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { Download, ExternalLink, FileText, Send } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { COMMERCIAL_PROPOSALS, type CommercialProposal } from '@/features/research-services/proposals'
+import {
+  COMMERCIAL_PROPOSALS,
+  type CommercialProposal,
+  type ProposalFile,
+} from '@/features/research-services/proposals'
 import { RESEARCH_WORK_PATH } from './sections'
 
 /** «Коммерциялық ұсыныстар»: ready proposals to download, and a way to ask for one. */
@@ -46,10 +50,14 @@ export function ProposalsPage() {
 }
 
 function ProposalCard({ proposal }: { proposal: CommercialProposal }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const base = `research.proposals.items.${proposal.id}`
   const facts = t(`${base}.facts`, { returnObjects: true }) as { label: string; value: string }[]
   const includes = t(`${base}.includes`, { returnObjects: true }) as string[]
+  // The version in the reader's language first.
+  const files = [...proposal.files].sort(
+    (a, b) => Number(b.language === i18n.language) - Number(a.language === i18n.language),
+  )
 
   return (
     <article className="grid gap-6 rounded-2xl border bg-card p-6 shadow-sm lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-10 sm:p-8">
@@ -87,28 +95,44 @@ function ProposalCard({ proposal }: { proposal: CommercialProposal }) {
             </div>
           ))}
         </dl>
-        <div className="mt-auto flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
-          <a href={proposal.file} download={proposal.downloadName} className={cn(buttonVariants(), 'gap-2')}>
-            <Download className="h-4 w-4" />
-            {t('research.proposals.download')}
-          </a>
-          <a
-            href={proposal.file}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(buttonVariants({ variant: 'outline' }), 'gap-2')}
-          >
-            <ExternalLink className="h-4 w-4" />
-            {t('research.proposals.open')}
-          </a>
+        <div className="mt-auto flex flex-col gap-4">
+          {files.map((file) => (
+            <ProposalFileActions key={file.file} file={file} labelled={files.length > 1} />
+          ))}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {t('research.proposals.fileInfo', {
-            size: proposal.sizeKb,
-            language: t(`research.proposals.documentLanguages.${proposal.documentLanguage}`),
-          })}
-        </p>
       </div>
     </article>
+  )
+}
+
+/** Download and open buttons for one language version of a proposal. */
+function ProposalFileActions({ file, labelled }: { file: ProposalFile; labelled: boolean }) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="flex flex-col gap-2">
+      {labelled && <p className="text-sm font-semibold">{t(`research.proposals.versions.${file.language}`)}</p>}
+      <div className="flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
+        <a href={file.file} download={file.downloadName} className={cn(buttonVariants(), 'gap-2')}>
+          <Download className="h-4 w-4" />
+          {t('research.proposals.download')}
+        </a>
+        <a
+          href={file.file}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(buttonVariants({ variant: 'outline' }), 'gap-2')}
+        >
+          <ExternalLink className="h-4 w-4" />
+          {t('research.proposals.open')}
+        </a>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {t('research.proposals.fileInfo', {
+          size: file.sizeKb,
+          language: t(`research.proposals.documentLanguages.${file.language}`),
+        })}
+      </p>
+    </div>
   )
 }
