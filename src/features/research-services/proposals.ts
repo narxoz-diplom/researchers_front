@@ -72,4 +72,15 @@ export const COMMERCIAL_PROPOSALS: CommercialProposal[] = [
       },
     ],
   },
+  {
+    id: 'digital-data-analysis-short',
+    files: [
+      {
+        language: 'ru',
+        file: '/proposals/kp-cifrovye-metody-6-12-chasov.pdf',
+        downloadName: 'КП — Цифровые методы анализа данных (6 и 12 часов).pdf',
+        sizeKb: 301,
+      },
+    ],
+  },
 ]
