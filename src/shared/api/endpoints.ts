@@ -120,4 +120,10 @@ export const API = {
   authorApplication: {
     mine: '/me/author-application',
   },
+  researchRequests: {
+    create: '/research-requests',
+    adminList: '/admin/research-requests',
+    adminStats: '/admin/research-requests/stats',
+    adminUpdate: (id: string) => `/admin/research-requests/${id}`,
+  },
 } as const

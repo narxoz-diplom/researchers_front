@@ -67,6 +67,14 @@ export const AdminAuthorsPage = lazy(() =>
 export const OfferPage = lazy(() =>
   import('@/pages/offer/OfferPage').then((m) => ({ default: m.OfferPage })),
 )
+export const ResearchServicesPage = lazy(() =>
+  import('@/pages/research/ResearchServicesPage').then((m) => ({ default: m.ResearchServicesPage })),
+)
+export const AdminResearchRequestsPage = lazy(() =>
+  import('@/pages/admin/AdminResearchRequestsPage').then((m) => ({
+    default: m.AdminResearchRequestsPage,
+  })),
+)
 export const AdminPaymentsPage = lazy(() =>
   import('@/pages/admin/AdminPaymentsPage').then((m) => ({ default: m.AdminPaymentsPage })),
 )

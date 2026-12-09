@@ -14,6 +14,7 @@ import { LandingHeader } from './LandingHeader'
 import { AboutSection } from './components/AboutSection'
 import { ContactSection } from './components/ContactSection'
 import { CourseMarketplaceSection } from './components/CourseMarketplaceSection'
+import { ResearchServicesTeaser } from './components/ResearchServicesTeaser'
 import type { CourseSectionCategory } from '@/features/courses/course-categories'
 import {
   localizedSection,
@@ -88,6 +89,7 @@ export function LandingPage() {
         <div className="flex flex-col gap-16 sm:gap-24">
           <AboutSection />
           <CourseMarketplaceSection catalogHref={catalogHref} search={courseSearch} />
+          <ResearchServicesTeaser />
 
           {NAV_ITEMS.filter(({ id }) => id !== 'about').map(({ id, icon: Icon }, index) => {
             // Text in the site language; the built-in translation fills any gap.

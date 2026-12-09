@@ -19,6 +19,12 @@ export function PublicBrowseLayout() {
           <BrandWordmark to="/" iconClassName="h-7 w-7" textClassName="hidden text-sm sm:inline" />
           <NavbarSearch className="mx-auto hidden max-w-md flex-1 md:flex" />
           <div className="ml-auto flex items-center gap-2">
+            <Link
+              to="/research-services"
+              className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'hidden h-9 lg:inline-flex')}
+            >
+              {t('nav.researchServices')}
+            </Link>
             <LanguageToggle className="h-8 border-0 bg-transparent shadow-none" />
             <ThemeToggle className="h-8 w-8" />
             {user ? (
