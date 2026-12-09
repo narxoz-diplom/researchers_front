@@ -23,7 +23,15 @@ function FounderSkeleton() {
   )
 }
 
-/** Personal page of a founder: bio, photos and a link to an external profile. */
+/**
+ * Poster frame stored next to the video under the same name (intro.mp4 → intro.jpg).
+ * Cloudinary serves a frame for the same swap, so it works for uploaded videos too.
+ */
+function videoPoster(videoUrl: string): string | undefined {
+  return /\.mp4$/i.test(videoUrl) ? videoUrl.replace(/\.mp4$/i, '.jpg') : undefined
+}
+
+/** Personal page of a founder: video or portrait, bio, photos and a link to an external profile. */
 export function FounderPage() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
@@ -56,11 +64,25 @@ export function FounderPage() {
 
       <div className="grid gap-8 md:grid-cols-[280px_1fr] lg:gap-12">
         <div className="mx-auto w-full max-w-[280px]">
-          <div className="aspect-[3/4] overflow-hidden rounded-2xl border bg-muted shadow-lg">
-            {portrait && (
-              <img src={portrait} alt={founder.fullName} className="h-full w-full object-cover" />
-            )}
-          </div>
+          {founder.videoUrl ? (
+            <div className="aspect-[9/16] overflow-hidden rounded-2xl border bg-black shadow-lg">
+              <video
+                src={founder.videoUrl}
+                poster={videoPoster(founder.videoUrl) ?? portrait}
+                controls
+                playsInline
+                preload="metadata"
+                aria-label={founder.fullName}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ) : (
+            <div className="aspect-[3/4] overflow-hidden rounded-2xl border bg-muted shadow-lg">
+              {portrait && (
+                <img src={portrait} alt={founder.fullName} className="h-full w-full object-cover" />
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">

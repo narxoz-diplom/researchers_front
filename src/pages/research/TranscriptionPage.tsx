@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Check, Clock, Languages, Send, ShieldCheck, Users } from 'lucide-react'
+import { AudioLines, Check, Clock, Languages, Send, ShieldCheck, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { TranscriptionRequestForm } from '@/features/research-services/components/TranscriptionRequestForm'
 import {
@@ -89,6 +89,10 @@ export function TranscriptionPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-300/60 bg-amber-50 p-3.5 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+            <AudioLines className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{t('research.transcription.qualityNote')}</span>
+          </p>
         </div>
       </section>
 
