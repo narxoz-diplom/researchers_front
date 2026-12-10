@@ -29,6 +29,8 @@ export const TRANSCRIPTION_URGENT_MARKUP = 0.5
 /** Poor sound or three and more speakers, decided after listening. */
 export const TRANSCRIPTION_HARD_AUDIO_MARKUP = 0.3
 export const TRANSCRIPTION_MIN_ORDER = 3000
+/** Doctoral students: confirmed by the admin when the price is agreed, not in the estimate. */
+export const TRANSCRIPTION_DOCTORAL_DISCOUNT = 0.1
 
 /** Rough price before anyone listened to the recording. */
 export function estimateTranscriptionPrice(

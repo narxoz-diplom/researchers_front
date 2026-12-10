@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { AudioLines, Check, Clock, Languages, Send, ShieldCheck, Users } from 'lucide-react'
+import { AudioLines, Check, Clock, GraduationCap, Languages, Send, ShieldCheck, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { TranscriptionRequestForm } from '@/features/research-services/components/TranscriptionRequestForm'
 import {
   formatTenge,
+  TRANSCRIPTION_DOCTORAL_DISCOUNT,
   TRANSCRIPTION_HARD_AUDIO_MARKUP,
   TRANSCRIPTION_MIN_ORDER,
   TRANSCRIPTION_PRICE_PER_MINUTE,
@@ -28,6 +29,7 @@ function scrollTo(id: string) {
 export function TranscriptionPage() {
   const { t, i18n } = useTranslation()
   const percent = (share: number) => `+${Math.round(share * 100)}%`
+  const doctoralPercent = Math.round(TRANSCRIPTION_DOCTORAL_DISCOUNT * 100)
 
   return (
     <div className="flex flex-col gap-16 pb-16 sm:gap-20">
@@ -41,6 +43,14 @@ export function TranscriptionPage() {
           <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
             {t('research.transcription.subtitle')}
           </p>
+          <button
+            type="button"
+            onClick={() => scrollTo('transcription-prices')}
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700"
+          >
+            <GraduationCap className="h-4 w-4" />
+            {t('research.transcription.doctoral.badge', { percent: doctoralPercent })}
+          </button>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button size="lg" className="gap-2" onClick={() => scrollTo(FORM_ID)}>
               <Send className="h-4 w-4" />
@@ -128,6 +138,17 @@ export function TranscriptionPage() {
             <dd className="mt-0.5 font-semibold">{formatTenge(TRANSCRIPTION_MIN_ORDER, i18n.language)}</dd>
           </div>
         </dl>
+        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-emerald-300/60 bg-emerald-50 p-5 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+          <GraduationCap className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <div>
+            <p className="font-semibold text-emerald-900 dark:text-emerald-200">
+              {t('research.transcription.doctoral.title', { percent: doctoralPercent })}
+            </p>
+            <p className="mt-1 text-sm text-emerald-900/80 dark:text-emerald-200/80">
+              {t('research.transcription.doctoral.description')}
+            </p>
+          </div>
+        </div>
         <p className="mt-3 text-sm text-muted-foreground">{t('research.transcription.priceNote')}</p>
       </section>
 
