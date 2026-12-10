@@ -25,13 +25,18 @@ export interface AuthResponse {
 }
 
 export interface RegisterResponse {
-  /** Activated by the emailed confirmation link, or by an administrator. */
-  message: 'AWAIT_ADMIN_APPROVAL'
+  /** Activated as soon as the user follows the emailed confirmation link. */
+  message: 'VERIFY_EMAIL'
   email: string
   /** Outside production without SMTP: the link that would have been emailed. */
   devVerifyUrl?: string
   /** The confirmation email could not be sent; the admin path still works. */
   mailFailed?: true
+}
+
+/** The confirmed user is signed in right away. */
+export interface VerifyEmailResponse extends AuthResponse {
+  message: 'EMAIL_VERIFIED'
 }
 
 export interface MessageResponse {
@@ -47,7 +52,7 @@ export const authApi = {
     api.post<RegisterResponse>(API.auth.register, data).then((r) => r.data),
 
   verifyEmail: (token: string) =>
-    api.post<MessageResponse>(API.auth.verifyEmail, { token }).then((r) => r.data),
+    api.post<VerifyEmailResponse>(API.auth.verifyEmail, { token }).then((r) => r.data),
 
   resendVerification: (email: string) =>
     api

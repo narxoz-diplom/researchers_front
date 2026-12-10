@@ -7,12 +7,20 @@ import { CheckCircle, Loader2, Mail, XCircle } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { authApi } from '@/features/auth/api'
+import { useAuthStore } from '@/features/auth/store/auth.store'
+import { authStorage } from '@/shared/api/auth-storage'
+import type { Role } from '@/shared/types'
 import { extractApiError } from '@/shared/api/axios'
 import { cn } from '@/lib/utils'
 
 type Status = 'loading' | 'success' | 'error'
 
-/** After registration: the emailed link or the administrator activates the account. */
+/** Where a freshly confirmed user starts: authors go to their studio, everyone else to the catalog. */
+function homeFor(role: Role): string {
+  return role === 'AUTHOR' ? '/studio' : '/catalog'
+}
+
+/** After registration: the emailed link activates the account. */
 export function CheckEmailPage() {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()
@@ -80,6 +88,9 @@ export function VerifyEmailPage() {
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token') ?? ''
   const [status, setStatus] = useState<Status>(token ? 'loading' : 'error')
+  const signIn = useAuthStore((s) => s.login)
+  // Set when the confirmation also signed the user in (not when the link was already used).
+  const [home, setHome] = useState<string | null>(null)
   // The link is single-use: the request must go out exactly once per token, even when
   // React (StrictMode in development) runs the effect twice.
   const attemptedToken = useRef<string | null>(null)
@@ -90,12 +101,17 @@ export function VerifyEmailPage() {
 
     authApi
       .verifyEmail(token)
-      .then(() => setStatus('success'))
+      .then((data) => {
+        signIn(data.user, data.accessToken, data.refreshToken)
+        authStorage.setRefresh(data.refreshToken)
+        setHome(homeFor(data.user.role))
+        setStatus('success')
+      })
       .catch((err: unknown) => {
         // Opened twice (or already confirmed by an admin): the account is verified either way.
         setStatus(extractApiError(err)?.message === 'EMAIL_ALREADY_VERIFIED' ? 'success' : 'error')
       })
-  }, [token])
+  }, [token, signIn])
 
   const icon =
     status === 'loading' ? (
@@ -117,7 +133,9 @@ export function VerifyEmailPage() {
     status === 'loading'
       ? t('auth.verifyLoadingDescription')
       : status === 'success'
-        ? t('auth.verifySuccessDescription')
+        ? home
+          ? t('auth.verifySignedInDescription')
+          : t('auth.verifySuccessDescription')
         : t('auth.verifyErrorDescription')
 
   return (
@@ -139,8 +157,12 @@ export function VerifyEmailPage() {
       {status !== 'loading' && (
         <CardContent className="flex flex-col gap-3">
           {status === 'success' ? (
-            <Link to="/auth/login" className={cn(buttonVariants(), 'w-full')}>
-              {t('auth.loginLink')}
+            <Link
+              to={home ?? '/auth/login'}
+              replace={!!home}
+              className={cn(buttonVariants(), 'w-full')}
+            >
+              {home ? t('auth.verifyContinue') : t('auth.loginLink')}
             </Link>
           ) : (
             <>
