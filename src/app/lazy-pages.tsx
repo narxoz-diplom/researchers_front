@@ -55,6 +55,9 @@ export const AdminUsersPage = lazy(() =>
 export const AdminSubscriptionsPage = lazy(() =>
   import('@/pages/admin/AdminSubscriptionsPage').then((m) => ({ default: m.AdminSubscriptionsPage })),
 )
+export const AdminDashboardPage = lazy(() =>
+  import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
+)
 export const AdminFoundersPage = lazy(() =>
   import('@/pages/admin/AdminFoundersPage').then((m) => ({ default: m.AdminFoundersPage })),
 )

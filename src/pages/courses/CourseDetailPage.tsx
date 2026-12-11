@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Lock, Quote, XCircle } from 'lucide-react'
@@ -15,6 +16,7 @@ import { StatusBadge } from '@/shared/ui/StatusBadge'
 import { api } from '@/shared/api/axios'
 import { API } from '@/shared/api/endpoints'
 import { useAuthStore } from '@/features/auth/store/auth.store'
+import { adminStatsApi } from '@/features/admin-stats/api'
 import { formatPriceCents } from '@/lib/format-price'
 import { getDateLocale } from '@/lib/date-locale'
 import { TextWithLinks } from '@/shared/ui/TextWithLinks'
@@ -38,7 +40,17 @@ export function CourseDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
+  const authLoading = useAuthStore((s) => s.isLoading)
   const qc = useQueryClient()
+
+  // One view per opened course for the admin dashboard. Waits for the session to be
+  // restored so that admins and the course's authors are recognised and not counted.
+  const countedViewFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (!id || authLoading || countedViewFor.current === id) return
+    countedViewFor.current = id
+    void adminStatsApi.recordCourseView(id)
+  }, [id, authLoading])
 
   const { data: course, isLoading, isError, refetch } = useQuery({
     queryKey: ['course', id],

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { LayoutDashboard, Layers, Menu, Microscope, Shield, Sparkles, UserCircle, Users, Video, Wallet, ClipboardList, Inbox, UserCheck } from 'lucide-react'
+import { BarChart3, LayoutDashboard, Layers, Menu, Microscope, Shield, Sparkles, UserCircle, Users, Video, Wallet, ClipboardList, Inbox, UserCheck } from 'lucide-react'
 import { BookMarkIcon } from '@/shared/components/BrandIcon'
 import { BrandWordmark } from '@/shared/components/BrandWordmark'
 import { buttonVariants } from '@/components/ui/button'
@@ -16,7 +16,7 @@ import type { Role } from '@/shared/types'
 
 interface NavItem {
   href: string
-  labelKey: 'nav.catalog' | 'nav.studio' | 'nav.sections' | 'nav.users' | 'nav.subscriptions' | 'nav.founders' | 'nav.payments' | 'nav.authors' | 'nav.adminAi' | 'nav.profile' | 'nav.requests' | 'nav.researchServices' | 'nav.researchRequests'
+  labelKey: 'nav.catalog' | 'nav.dashboard' | 'nav.studio' | 'nav.sections' | 'nav.users' | 'nav.subscriptions' | 'nav.founders' | 'nav.payments' | 'nav.authors' | 'nav.adminAi' | 'nav.profile' | 'nav.requests' | 'nav.researchServices' | 'nav.researchRequests'
   icon: React.ReactNode
   roles: Role[]
 }
@@ -28,6 +28,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/studio', labelKey: 'nav.studio', icon: <Video className="h-4 w-4" />, roles: ['AUTHOR', 'ADMIN'] },
   // Section texts are site copy: admins only.
   { href: '/studio/sections', labelKey: 'nav.sections', icon: <Layers className="h-4 w-4" />, roles: ['ADMIN'] },
+  { href: '/admin/dashboard', labelKey: 'nav.dashboard', icon: <BarChart3 className="h-4 w-4" />, roles: ['ADMIN'] },
   { href: '/admin/users', labelKey: 'nav.users', icon: <Users className="h-4 w-4" />, roles: ['ADMIN'] },
   { href: '/admin/subscriptions', labelKey: 'nav.subscriptions', icon: <Shield className="h-4 w-4" />, roles: ['ADMIN'] },
   { href: '/admin/founders', labelKey: 'nav.founders', icon: <UserCircle className="h-4 w-4" />, roles: ['ADMIN'] },

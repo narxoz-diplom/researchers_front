@@ -11,6 +11,7 @@ import { LoadingState } from '@/shared/ui/LoadingState'
 import {
   AdminSubscriptionsPage,
   AdminUsersPage,
+  AdminDashboardPage,
   AdminFoundersPage,
   AdminPlatformAiPage,
   AdminPaymentsPage,
@@ -124,6 +125,7 @@ const routes: RouteObject[] = [
               // Landing section texts are site copy, edited by admins only.
               { path: 'studio/sections', element: <Lazy><StudioLandingSectionsPage /></Lazy> },
               { path: 'studio/sections/:slug', element: <Lazy><StudioLandingSectionEditPage /></Lazy> },
+              { path: 'admin/dashboard', element: <Lazy><AdminDashboardPage /></Lazy> },
               { path: 'admin/users', element: <Lazy><AdminUsersPage /></Lazy> },
               { path: 'admin/subscriptions', element: <Lazy><AdminSubscriptionsPage /></Lazy> },
               { path: 'admin/founders', element: <Lazy><AdminFoundersPage /></Lazy> },
