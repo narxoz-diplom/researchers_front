@@ -124,6 +124,10 @@ export const API = {
   authorApplication: {
     mine: '/me/author-application',
   },
+  articleReview: {
+    status: '/article-review/status',
+    review: '/article-review',
+  },
   researchRequests: {
     create: '/research-requests',
     createTranscription: '/research-requests/transcription',

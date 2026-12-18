@@ -23,7 +23,7 @@ export function ResearchHubPage() {
         </div>
       </section>
 
-      <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {RESEARCH_SECTIONS.map(({ id, path, icon: Icon }) => (
           <Link
             key={id}

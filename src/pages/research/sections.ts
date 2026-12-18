@@ -1,12 +1,12 @@
 import type { ComponentType } from 'react'
-import { AudioLines, Briefcase, Calculator, Microscope } from 'lucide-react'
+import { AudioLines, Briefcase, Calculator, FileSearch, Microscope } from 'lucide-react'
 
 /**
  * The parts of «Зерттеу қызметтері», each on a page of its own.
  * Texts under `research.sections.<id>`.
  */
 export const RESEARCH_SECTIONS: {
-  id: 'transcription' | 'proposals' | 'research' | 'sampleSize'
+  id: 'transcription' | 'proposals' | 'research' | 'sampleSize' | 'articleCheck'
   path: string
   icon: ComponentType<{ className?: string }>
 }[] = [
@@ -14,6 +14,7 @@ export const RESEARCH_SECTIONS: {
   { id: 'proposals', path: '/research-services/proposals', icon: Briefcase },
   { id: 'research', path: '/research-services/research', icon: Microscope },
   { id: 'sampleSize', path: '/research-services/sample-size', icon: Calculator },
+  { id: 'articleCheck', path: '/research-services/article-check', icon: FileSearch },
 ]
 
 export const RESEARCH_WORK_PATH = '/research-services/research'

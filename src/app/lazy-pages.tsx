@@ -88,6 +88,9 @@ export const ProposalsPage = lazy(() =>
 export const SampleSizePage = lazy(() =>
   import('@/pages/research/SampleSizePage').then((m) => ({ default: m.SampleSizePage })),
 )
+export const ArticleCheckPage = lazy(() =>
+  import('@/pages/research/ArticleCheckPage').then((m) => ({ default: m.ArticleCheckPage })),
+)
 export const AdminResearchRequestsPage = lazy(() =>
   import('@/pages/admin/AdminResearchRequestsPage').then((m) => ({
     default: m.AdminResearchRequestsPage,

@@ -20,7 +20,7 @@ export function ResearchSectionLayout() {
         </Link>
         <nav
           aria-label={t('research.hub.title')}
-          className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]"
+          className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap"
         >
           {RESEARCH_SECTIONS.map(({ id, path, icon: Icon }) => (
             <NavLink
