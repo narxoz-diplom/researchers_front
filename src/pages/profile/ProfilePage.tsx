@@ -18,6 +18,7 @@ import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useLogout } from '@/features/auth/hooks/useLogout'
 import { getDateLocale } from '@/lib/date-locale'
 import { AuthorAiSettingsForm } from '@/features/ai/components/AuthorAiSettingsForm'
+import { LabPlanCard } from '@/features/data-lab/components/LabPlanCard'
 
 export function ProfilePage() {
   const { t, i18n } = useTranslation()
@@ -128,6 +129,7 @@ export function ProfilePage() {
               </div>
             </CardContent>
           </Card>
+          <LabPlanCard userId={user.id} />
         </TabsContent>
 
         {isSubscriber && (

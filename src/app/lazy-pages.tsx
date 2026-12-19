@@ -70,6 +70,12 @@ export const JournalFinderPage = lazy(() =>
 export const KzJournalsPage = lazy(() =>
   import('@/pages/research/KzJournalsPage').then((m) => ({ default: m.KzJournalsPage })),
 )
+export const DataLabPage = lazy(() =>
+  import('@/pages/research/DataLabPage').then((m) => ({ default: m.DataLabPage })),
+)
+export const AdminDataLabPage = lazy(() =>
+  import('@/pages/admin/AdminDataLabPage').then((m) => ({ default: m.AdminDataLabPage })),
+)
 export const AdminPlatformAiPage = lazy(() =>
   import('@/pages/admin/AdminPlatformAiPage').then((m) => ({ default: m.AdminPlatformAiPage })),
 )
