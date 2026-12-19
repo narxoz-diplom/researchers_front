@@ -1,12 +1,12 @@
 import type { ComponentType } from 'react'
-import { AudioLines, BookOpenCheck, Briefcase, Calculator, FileSearch, Microscope } from 'lucide-react'
+import { AudioLines, BookMarked, BookOpenCheck, Briefcase, Calculator, FileSearch, Microscope } from 'lucide-react'
 
 /**
  * The parts of «Зерттеу қызметтері», each on a page of its own.
  * Texts under `research.sections.<id>`.
  */
 export const RESEARCH_SECTIONS: {
-  id: 'transcription' | 'proposals' | 'research' | 'sampleSize' | 'articleCheck' | 'journalFinder'
+  id: 'transcription' | 'proposals' | 'research' | 'sampleSize' | 'articleCheck' | 'journalFinder' | 'kzJournals'
   path: string
   icon: ComponentType<{ className?: string }>
 }[] = [
@@ -16,6 +16,7 @@ export const RESEARCH_SECTIONS: {
   { id: 'sampleSize', path: '/research-services/sample-size', icon: Calculator },
   { id: 'articleCheck', path: '/research-services/article-check', icon: FileSearch },
   { id: 'journalFinder', path: '/research-services/journal-finder', icon: BookOpenCheck },
+  { id: 'kzJournals', path: '/research-services/kz-journals', icon: BookMarked },
 ]
 
 export const RESEARCH_WORK_PATH = '/research-services/research'

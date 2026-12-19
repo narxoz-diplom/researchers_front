@@ -136,6 +136,14 @@ export const API = {
     favorites: '/journal-finder/favorites',
     favorite: (journalId: string) => `/journal-finder/favorites/${journalId}`,
   },
+  kzJournals: {
+    catalog: '/kz-journals',
+    status: '/kz-journals/status',
+    searches: '/kz-journals/searches',
+    search: (id: string) => `/kz-journals/searches/${id}`,
+    favorites: '/kz-journals/favorites',
+    favorite: (journalId: string) => `/kz-journals/favorites/${journalId}`,
+  },
   adminJournalData: {
     status: '/admin/journal-data',
     openAlexKey: '/admin/journal-data/openalex-key',

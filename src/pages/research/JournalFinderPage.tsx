@@ -1,17 +1,16 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpenCheck, Trash2 } from 'lucide-react'
+import { BookOpenCheck } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { journalFinderApi, journalFinderKeys } from '@/features/journal-finder/api'
 import { JournalCard } from '@/features/journal-finder/components/JournalCard'
 import { SearchForm } from '@/features/journal-finder/components/SearchForm'
+import { SearchHistory } from '@/features/journal-finder/components/SearchHistory'
 import { SearchResults } from '@/features/journal-finder/components/SearchResults'
 import type { JournalSearch, SearchInput } from '@/features/journal-finder/types'
-import { formatDate } from '@/features/journal-finder/useJournalText'
 import { cn } from '@/lib/utils'
 import { extractApiError } from '@/shared/api/axios'
 
@@ -173,53 +172,15 @@ function Finder({ userId }: { userId: string | null }) {
           ))}
         </section>
       )}
-      {tab === 'history' && <History owner={owner} isOpening={open.isPending} onOpen={(id) => open.mutate(id)} />}
-    </div>
-  )
-}
-
-function History({ owner, isOpening, onOpen }: { owner: string; isOpening: boolean; onOpen: (id: string) => void }) {
-  const { t } = useTranslation()
-  const queryClient = useQueryClient()
-  const queryKey = journalFinderKeys.history(owner)
-  const { data, isLoading, isError } = useQuery({ queryKey, queryFn: journalFinderApi.history })
-  const remove = useMutation({
-    mutationFn: journalFinderApi.remove,
-    onError: () => toast.error(t(`${BASE}.history.removeFailed`)),
-    onSettled: () => queryClient.invalidateQueries({ queryKey }),
-  })
-
-  if (isLoading) return <Skeleton className="h-48 rounded-2xl" />
-  if (isError) return <p className="text-sm text-destructive">{t(`${BASE}.history.loadFailed`)}</p>
-  if (!data?.length) return <p className="rounded-2xl border bg-card p-6 text-sm">{t(`${BASE}.history.empty`)}</p>
-  return (
-    <div>
-      <ul className="divide-y rounded-2xl border bg-card">
-        {data.map(({ id, title, createdAt }) => (
-          <li key={id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
-            <button
-              type="button"
-              disabled={isOpening}
-              onClick={() => onOpen(id)}
-              className="min-w-0 flex-1 text-left text-sm hover:text-primary disabled:opacity-60"
-            >
-              <span className="block break-words font-medium">{title}</span>
-              <span className="text-muted-foreground">{formatDate(createdAt)}</span>
-            </button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={t(`${BASE}.history.remove`)}
-              disabled={remove.isPending}
-              onClick={() => remove.mutate(id)}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 text-xs text-muted-foreground">{t(`${BASE}.history.note`)}</p>
+      {tab === 'history' && (
+        <SearchHistory
+          queryKey={journalFinderKeys.history(owner)}
+          load={journalFinderApi.history}
+          remove={journalFinderApi.remove}
+          isOpening={open.isPending}
+          onOpen={(id) => open.mutate(id)}
+        />
+      )}
     </div>
   )
 }
