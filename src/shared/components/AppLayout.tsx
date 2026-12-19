@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { BarChart3, LayoutDashboard, Layers, Menu, Microscope, Shield, Sparkles, UserCircle, Users, Video, Wallet, ClipboardList, Inbox, UserCheck } from 'lucide-react'
+import { BarChart3, BookOpenCheck, LayoutDashboard, Layers, Menu, Microscope, Shield, Sparkles, UserCircle, Users, Video, Wallet, ClipboardList, Inbox, UserCheck } from 'lucide-react'
 import { BookMarkIcon } from '@/shared/components/BrandIcon'
 import { BrandWordmark } from '@/shared/components/BrandWordmark'
 import { buttonVariants } from '@/components/ui/button'
@@ -16,7 +16,7 @@ import type { Role } from '@/shared/types'
 
 interface NavItem {
   href: string
-  labelKey: 'nav.catalog' | 'nav.dashboard' | 'nav.studio' | 'nav.sections' | 'nav.users' | 'nav.subscriptions' | 'nav.founders' | 'nav.payments' | 'nav.authors' | 'nav.adminAi' | 'nav.profile' | 'nav.requests' | 'nav.researchServices' | 'nav.researchRequests'
+  labelKey: 'nav.catalog' | 'nav.dashboard' | 'nav.studio' | 'nav.sections' | 'nav.users' | 'nav.subscriptions' | 'nav.founders' | 'nav.payments' | 'nav.authors' | 'nav.adminAi' | 'nav.journalData' | 'nav.profile' | 'nav.requests' | 'nav.researchServices' | 'nav.researchRequests'
   icon: React.ReactNode
   roles: Role[]
 }
@@ -36,6 +36,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/admin/authors', labelKey: 'nav.authors', icon: <UserCheck className="h-4 w-4" />, roles: ['ADMIN'] },
   { href: '/admin/research-requests', labelKey: 'nav.researchRequests', icon: <Inbox className="h-4 w-4" />, roles: ['ADMIN'] },
   { href: '/admin/ai', labelKey: 'nav.adminAi', icon: <Sparkles className="h-4 w-4" />, roles: ['ADMIN'] },
+  { href: '/admin/journal-data', labelKey: 'nav.journalData', icon: <BookOpenCheck className="h-4 w-4" />, roles: ['ADMIN'] },
   { href: '/profile', labelKey: 'nav.profile', icon: <LayoutDashboard className="h-4 w-4" />, roles: ['SUBSCRIBER', 'AUTHOR', 'ADMIN'] },
 ]
 

@@ -128,6 +128,22 @@ export const API = {
     status: '/article-review/status',
     review: '/article-review',
   },
+  journalFinder: {
+    status: '/journal-finder/status',
+    searches: '/journal-finder/searches',
+    search: (id: string) => `/journal-finder/searches/${id}`,
+    advice: (id: string) => `/journal-finder/searches/${id}/advice`,
+    favorites: '/journal-finder/favorites',
+    favorite: (journalId: string) => `/journal-finder/favorites/${journalId}`,
+  },
+  adminJournalData: {
+    status: '/admin/journal-data',
+    openAlexKey: '/admin/journal-data/openalex-key',
+    imports: '/admin/journal-data/imports',
+    import: (kind: string) => `/admin/journal-data/imports/${kind}`,
+    importRows: (id: string) => `/admin/journal-data/imports/${id}/rows`,
+    importFinish: (id: string) => `/admin/journal-data/imports/${id}/finish`,
+  },
   researchRequests: {
     create: '/research-requests',
     createTranscription: '/research-requests/transcription',
